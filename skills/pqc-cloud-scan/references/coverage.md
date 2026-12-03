@@ -1,4 +1,4 @@
-# Coverage: what v0.1 checks, and what it doesn't
+# Coverage: what v1.0 checks, and what it doesn't
 
 The scanner reads cloud configuration through the AWS, gcloud and Azure CLIs. It never reads secret values or data. What it can't read is reported as "not checked" with the permission that would fix it, never as fine.
 
@@ -10,7 +10,7 @@ Vulnerable keys, certificates and VPN groups on P-256, Curve25519 (X25519, Ed255
 
 The curve is not read for: TLS policies on load balancers, CloudFront, API Gateway and Application Gateway (policy name only); AWS IAM server certificates and Google Cloud SSL and Certificate Manager certificates (key type not read); Google Cloud VPN (IKE version only).
 
-## Checked in v0.1
+## Checked in v1.0
 
 ### AWS (one account per CLI profile; all signed-in profiles, or the ones you name)
 
@@ -47,7 +47,7 @@ The curve is not read for: TLS policies on load balancers, CloudFront, API Gatew
 - VM SSH keys
 - Customer-managed keys for Storage and disks
 
-## Not checked in v0.1
+## Not checked in v1.0
 
 Coming in quick releases (design section 21):
 

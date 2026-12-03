@@ -6,7 +6,7 @@ The scanner is deterministic and only checks what its collectors cover (see `cov
 
 - `coverage.json`: what was not checked, why, and the permission needed.
 - `inventory.json`: what the scanner found, in verbose mode only.
-- v0.1 has no environment map (a list of every resource type present). To see what a cloud contains beyond the collectors, use single read-only list calls from the families below.
+- v1.0 has no environment map (a list of every resource type present). To see what a cloud contains beyond the collectors, use single read-only list calls from the families below.
 
 ## Exploration rules
 
@@ -21,7 +21,7 @@ The scanner is deterministic and only checks what its collectors cover (see `cov
 
 ## Service families not yet collected
 
-These can carry keys, certificates, TLS/SSH/IKE settings or signing, and have no collector in v0.1. For each, the call to look with and what to check.
+These can carry keys, certificates, TLS/SSH/IKE settings or signing, and have no collector in v1.0. For each, the call to look with and what to check.
 
 ### AWS
 

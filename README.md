@@ -29,7 +29,7 @@ It asks which coding agent to install for, and whether to install for this proje
 
 **Manually:** copy `skills/pqc-cloud-scan/` into `~/.claude/skills/` (or a project's `.claude/skills/`).
 
-Requirements: macOS or Linux (v0.1 is untested on Windows), Python 3.9 or later (standard library only; nothing to `pip install`) and the CLIs of the clouds you want scanned, already signed in: `aws` (v2), `gcloud`, `az`.
+Requirements: macOS or Linux (v1.0 is untested on Windows), Python 3.9 or later (standard library only; nothing to `pip install`) and the CLIs of the clouds you want scanned, already signed in: `aws` (v2), `gcloud`, `az`.
 
 ## Usage
 
@@ -134,7 +134,7 @@ With no `--clouds` and no scope flags it scans the current context of every inst
 
 Exit codes: 0 ok, 2 usage, 3 missing read access, 4 identity can write, 5 not signed in. That makes it usable in CI.
 
-## What v0.1 covers
+## What v1.0 covers
 
 AWS: KMS, ACM, IAM server certificates, ALB/NLB, Classic Load Balancers, CloudFront, API Gateway, Transfer Family, Site-to-Site VPN, EC2 key pairs, RDS/Aurora CAs. GCP: Cloud KMS, load balancer SSL policies and proxies, SSL certificates, Certificate Manager, Cloud VPN, service-account keys, SSH keys in metadata, Cloud SQL CAs. Azure: Key Vault keys and certificates, Front Door, Application Gateway, App Service, VPN Gateway, VM SSH keys, customer-managed keys for Storage and disks.
 
@@ -142,7 +142,7 @@ It reads cloud configuration only. It does not see inside workloads (application
 
 ## How well tested
 
-v0.1 is new. Here is what has and hasn't run against real resources.
+v1.0 is new. Here is what has and hasn't run against real resources.
 
 - **Google Cloud:** scanned across 19 real projects. Load balancer policies, SSL certificates, Certificate Manager, Cloud SQL, Cloud KMS and SSH-key checks have seen real resources. The Cloud VPN and service-account key checks have not: those projects had none.
 - **AWS:** every check ran without errors in all 17 enabled regions of a real account, but that account held almost nothing. Only the KMS check has seen a real resource. The other AWS checks are tested against response shapes taken from AWS documentation.

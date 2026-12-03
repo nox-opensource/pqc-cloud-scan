@@ -46,7 +46,7 @@ Low, Medium or High, always with a one-line reason.
 | Medium | Some clients or apps must change or re-encrypt, and rolling back is simple. |
 | High | The change may break unknown external clients, or needs a coordinated cut-over: TLS 1.3 only on public endpoints, replacing a CA root, renegotiating a VPN with a partner's device. |
 
-**Usage adjusts the risk** where the scan can see usage (planned for verbose mode; v0.1 does not collect usage and reports it as unknown):
+**Usage adjusts the risk** where the scan can see usage (planned for verbose mode; v1.0 does not collect usage and reports it as unknown):
 - No activity during the whole usage window: risk becomes Low and the suggested fix becomes "delete or disable".
 - Heavy use by external clients, or by clients that only speak classical key exchange: risk goes up one level.
 
