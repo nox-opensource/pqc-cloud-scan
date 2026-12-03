@@ -63,18 +63,20 @@ With more than one account, project or subscription, Claude scans them one at a 
 
 ## P-256 and Curve25519: the NSA's inventory list
 
-On 2 December 2026 the NSA published an advisory, "Immediate Actions to Push Toward Post-Quantum". As reported, it asks organizations to inventory their use of elliptic curves other than P-384 and P-521, and of EdDSA. That list includes the two curves most of the internet runs on: P-256 and Curve25519 (X25519 and Ed25519).
+In December 2026 the NSA published an advisory, "Immediate Actions to Push Toward Post-Quantum" (PP-26-4956). Its first action is an inventory: record which algorithms every system uses, "particularly checking for algorithms not approved in CNSA 2.0 or CNSA 1.0". The examples it names are DSA, elliptic curves other than P-384 or P-521, EdDSA, deprecated Diffie-Hellman groups and pairing-based cryptography. That covers the two curves most of the internet runs on: P-256 and Curve25519 (X25519 and Ed25519).
 
-The scan puts those first. The summary's top row counts every key, certificate and VPN group it found on P-256, Curve25519 or secp256k1, and the verbose report marks each one **NSA: inventory now** with the curve.
+The scan puts those first. The summary's top row counts every key, certificate and VPN group it found on P-256, Curve25519, secp256k1 or a deprecated Diffie-Hellman group (IKE groups 22 to 24), and the verbose report marks each one **NSA: inventory now** with the curve.
 
 What this does and doesn't mean:
 
-- **It is an inventory the NSA asked for, not proof of a break.** The advisory does not say any algorithm is broken, and no public evidence shows that P-256 or Curve25519 is. Some cryptographers read the advisory as a sign these curves are weaker than believed; others point out that the NSA's approved list has left out P-256 since 2015. We flag the curves because the first step is the same either way: know where you use them.
+- **It is an inventory the NSA asked for, not proof of a break.** The advisory does not say any algorithm is broken and gives one reason for the list: these algorithms are not approved in the NSA's CNSA suites. Its appendix reprints the 2016 suite (CNSA 1.0), which already required P-384, so P-256 and Curve25519 have been outside the approved list for years. Some cryptographers nevertheless read the timing as a sign that these curves are weaker than believed; no public evidence shows that. We flag them because the first step is the same either way: know where you use them.
+- **It was written for US national security systems and the defense industrial base.** The advisory says it may be shared broadly, but it is guidance for those systems, not a rule for everyone else.
+- **RSA and Diffie-Hellman below 3,072 bits are outside the same approved list** (a footnote says 2,048-bit may still be needed for legacy support). The scan reports RSA key sizes and VPN groups in its findings but counts only what the advisory names: the curves above and IKE groups 22 to 24.
 - **Where the curve is read.** KMS and Key Vault keys, certificates whose key type the cloud reports, SSH and SFTP host keys, and VPN Diffie-Hellman groups. The different spellings (`ECC_NIST_P256`, `prime256v1`, `nistp256`, `EC-P-256`, `ECP256`, IKE group 19, `ed25519`) all map to the same curve.
 - **Where it isn't.** TLS endpoints (load balancers, CDNs, API gateways) are read by policy name, not by curve. Almost every classical TLS policy negotiates Curve25519 or P-256, so treat everything in the "classical key exchange" row as on the list too. A few certificate checks don't read the key type at all; `references/coverage.md` says which.
 - **Hybrid endpoints aren't flagged.** A hybrid key exchange such as X25519MLKEM768 still uses Curve25519, but the ML-KEM half protects the connection even if the curve fails.
 
-The list lives in `skills/pqc-cloud-scan/rules/watchlist.json`, with its sources. We could not fetch the NSA document itself from our tooling, so its content there comes from two published reports; check the advisory before relying on the details.
+The list lives in `skills/pqc-cloud-scan/rules/watchlist.json`, with a link to the advisory.
 
 ## What it reads, and never reads
 

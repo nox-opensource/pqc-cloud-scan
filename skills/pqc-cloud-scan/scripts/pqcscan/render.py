@@ -65,8 +65,8 @@ def render_summary(summary: dict, meta: dict) -> str:
     if flag:
         lines += [
             f"| **{flag['title']}** | | | | |",
-            _row("Keys, certificates and VPN groups on " + ", ".join(flag["curves"][:-1]) + " or " + flag["curves"][-1]
-                 + " (also counted below)", summary["flagged"]),
+            _row("Keys, certificates and VPN groups on " + ", ".join(flag["curves"][:-1]) + " or a "
+                 + flag["curves"][-1] + " (also counted below)", summary["flagged"]),
         ]
     lines += [
         "| **Urgent: can be recorded now, decrypted later** | | | | |",

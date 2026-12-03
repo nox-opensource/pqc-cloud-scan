@@ -30,6 +30,9 @@ CASES = [
     ("aws", "aws.vpn.ike_groups", "dh:19", "P-256"),
     ("aws", "aws.vpn.ike_groups", "dh:14,20", ""),
     ("aws", "aws.vpn.ike_groups", "dh:2,14", ""),
+    ("aws", "aws.vpn.ike_groups", "dh:14,24", "deprecated DH group"),
+    ("aws", "aws.vpn.ike_groups", "dh:22", "deprecated DH group"),
+    ("azure", "azure.vpn.dh", "DHGroup24", "deprecated DH group"),
     ("aws", "aws.rds.ca", "rds-ca-ecc384-g1", "P-384"),
     ("aws", "aws.rds.ca", "rds-ca-rsa2048-g1", ""),
     ("gcp", "gcp.kms.algorithm", "EC_SIGN_P256_SHA256", "P-256"),
@@ -94,8 +97,8 @@ class WatchlistTests(unittest.TestCase):
         self.assertEqual(summary["flagged_curves"], {"Curve25519": 1, "P-256": 1})
         meta = {"date": "d", "mode": "summary", "version": "v"}
         md = render_summary(summary, meta)
-        self.assertIn("| **On the NSA's inventory list (advisory of 2 December 2026)** | | | | |", md)
-        self.assertIn("P-256, Curve25519 or secp256k1 (also counted below) | 1 | 1 | 0 | 2 |", md)
+        self.assertIn("| **On the NSA's inventory list (December 2026 advisory)** | | | | |", md)
+        self.assertIn("P-256, Curve25519, secp256k1 or a deprecated DH group (also counted below) | 1 | 1 | 0 | 2 |", md)
         self.assertIn("It does not say any algorithm is broken.", md)
         self.assertNotIn("broken or", md)
         self.assertIn("**Not counted in that row, but likely on the same curves:** 0 endpoints", md)
@@ -118,6 +121,7 @@ class WatchlistTests(unittest.TestCase):
     def test_every_flag_cites_sources_and_says_nothing_is_broken(self):
         for flag in data.load_watchlist()["flags"]:
             self.assertTrue(flag["sources"])
+            self.assertTrue(all(s.get("verified") for s in flag["sources"]))  # read directly, not via reports
             self.assertIn("does not say any algorithm is broken", flag["reason"])
 
 
