@@ -1,6 +1,6 @@
 {
   "name": "pqc-cloud-scan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scan AWS, Google Cloud and Azure with read-only access for pre-quantum cryptography (RSA, ECC, classical TLS/IKE/SSH key exchange) and get fixes with difficulty, time and outage risk.",
   "license": "Apache-2.0",
   "author": {
