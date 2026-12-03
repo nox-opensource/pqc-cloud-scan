@@ -4,6 +4,12 @@ The scanner reads cloud configuration through the AWS, gcloud and Azure CLIs. It
 
 Classification: **vulnerable** (RSA, elliptic-curve or classical key exchange only), **hybrid** (ML-KEM alongside a classical exchange), **safe** (post-quantum or symmetric), **unknown** (readable, but the provider doesn't document its post-quantum status). Classifying as hybrid or safe needs a verified official source; see `estimates.md`.
 
+## The NSA inventory list
+
+Vulnerable keys, certificates and VPN groups on P-256, Curve25519 (X25519, Ed25519), secp256k1 or a deprecated Diffie-Hellman group (IKE groups 22 to 24) are marked "NSA: inventory now" and counted in the summary's first row. The curve is read from: AWS KMS key specs, ACM key algorithms, Transfer Family host keys, EC2 key-pair types and VPN DH groups; Google Cloud KMS algorithms and SSH key types; Azure Key Vault keys and certificates, SSH key types, VPN DH groups and Front Door custom key-exchange groups.
+
+The curve is not read for: TLS policies on load balancers, CloudFront, API Gateway and Application Gateway (policy name only); AWS IAM server certificates and Google Cloud SSL and Certificate Manager certificates (key type not read); Google Cloud VPN (IKE version only).
+
 ## Checked in v0.1
 
 ### AWS (one account per CLI profile; all signed-in profiles, or the ones you name)

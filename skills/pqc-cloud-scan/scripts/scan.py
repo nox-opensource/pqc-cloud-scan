@@ -410,7 +410,9 @@ def one_line(summary: dict) -> str:
     rows = summary["rows"]
     urgent = rows["key_exchange"]["total"] + rows["data_keys"]["total"]
     later = rows["certificates"]["total"] + rows["signing_keys"]["total"]
-    return (f"{urgent} urgent · {later} later · {rows['unknown']['total']} unknown · "
+    flagged = summary.get("flagged", {}).get("total", 0)
+    return (f"{flagged} on the NSA inventory list · {urgent} urgent · {later} later · "
+            f"{rows['unknown']['total']} unknown · "
             f"{rows['safe']['total']} safe or hybrid · {rows['not_checked']['total']} checks not run")
 
 

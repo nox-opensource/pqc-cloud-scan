@@ -118,7 +118,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" plan --mode <summary|verbose> <sco
 It prints one `scan` command per account, project or subscription, and a final `combine` command. Then:
 
 1. Run the printed commands exactly as printed, one per tool call, in order.
-2. After each one, post one short line to the user before starting the next: the scope's name and its `Result for ...` line (urgent, later, unknown, safe, checks not run). Nothing else: no table, no resource names.
+2. After each one, post one short line to the user before starting the next: the scope's name and its `Result for ...` line (on the NSA inventory list, urgent, later, unknown, safe, checks not run). Nothing else: no table, no resource names.
 3. If one scan fails, say so in its line and go on with the next.
 4. Run the final `combine` command. It prints the summary across everything; present that as the result.
 
@@ -136,6 +136,7 @@ Each scan runs the access check again and stops with the same exit codes. Result
 
 Explain in plain words, and keep the report's wording for fix status:
 
+- **The NSA inventory row comes first.** In December 2026 the NSA told organizations to inventory algorithms that aren't approved in its CNSA suites, naming elliptic curves other than P-384 or P-521, EdDSA and deprecated Diffie-Hellman groups. The summary's first row counts the keys, certificates and VPN groups the scan found on those (P-256, Curve25519, secp256k1, IKE groups 22 to 24), and the report marks each one "NSA: inventory now". Lead with that count. Say what it is: an inventory the NSA asked for, on the grounds that these aren't on its approved lists. Never say these curves are broken or compromised: the advisory doesn't say that, and no public evidence shows it. Add that TLS endpoints with classical key exchange almost always use Curve25519 or P-256 as well, but the scan reads their policy, not the curve, so they are in the key-exchange row instead.
 - Urgent means traffic or data recorded today could be decrypted later. Later means signatures, forgeable only once a quantum computer exists.
 - Say **No fix available yet** and **No fix without replacing it** in bold, as the report does. A provider with no post-quantum option is not a failure of the scan.
 - `Fix status unconfirmed` means the facts weren't verified against an official source. Say so rather than giving it a fix status.

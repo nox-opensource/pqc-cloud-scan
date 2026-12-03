@@ -37,5 +37,16 @@ def load_cloud_file(cloud: str) -> dict:
         return _cache[cloud]
 
 
+def load_watchlist() -> dict:
+    """rules/watchlist.json: curve names for the identifiers the clouds return, and the curves an
+    authority has asked organizations to inventory."""
+    with _lock:
+        if "_watchlist" not in _cache:
+            path = RULES_DIR / "watchlist.json"
+            _cache["_watchlist"] = (json.loads(path.read_text(encoding="utf-8")) if path.exists()
+                                    else {"curves": [], "kind_curves": [], "flags": []})
+        return _cache["_watchlist"]
+
+
 def rules_versions() -> Dict[str, str]:
     return {c: load_cloud_file(c).get("rules_version", "") for c in ("aws", "gcp", "azure")}

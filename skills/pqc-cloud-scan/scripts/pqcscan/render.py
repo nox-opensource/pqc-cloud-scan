@@ -60,6 +60,15 @@ def render_summary(summary: dict, meta: dict) -> str:
         "",
         "| | AWS | GCP | Azure | Total |",
         "|---|---:|---:|---:|---:|",
+    ]
+    flag = (summary.get("flags") or [None])[0]
+    if flag:
+        lines += [
+            f"| **{flag['title']}** | | | | |",
+            _row("Keys, certificates and VPN groups on " + ", ".join(flag["curves"][:-1]) + " or a "
+                 + flag["curves"][-1] + " (also counted below)", summary["flagged"]),
+        ]
+    lines += [
         "| **Urgent: can be recorded now, decrypted later** | | | | |",
         _row(ROW_LABELS["key_exchange"], rows["key_exchange"]),
         _row(ROW_LABELS["data_keys"], rows["data_keys"]),
@@ -75,6 +84,14 @@ def render_summary(summary: dict, meta: dict) -> str:
          f"{FIX_LABELS['no_fix_without_replacing']}: {fc['no_fix_without_replacing']} · "
          f"{FIX_LABELS['unconfirmed']}: {fc['unconfirmed']}"),
     ]
+    if flag:
+        seen = ", ".join(f"{k}: {v}" for k, v in summary.get("flagged_curves", {}).items()) or "none found"
+        unread = summary.get("curve_unread", {})
+        lines.append(f"**{flag['label']}:** {seen}. {flag['reason']}")
+        lines.append(f"**Not counted in that row, but likely on the same curves:** {unread.get('key_exchange', 0)} "
+                     f"endpoints with classical key exchange (they almost always negotiate Curve25519 or P-256; the "
+                     f"scan reads their policy, not the curve) and {unread.get('certificates', 0)} certificates "
+                     f"whose key type the scan doesn't read.")
     lo, hi = summary["effort_hours"]
     om = summary["outage_mix"]
     lines.append(f"**Effort for everything fixable:** {format_hours(lo, hi)} of engineer time · "
@@ -130,6 +147,8 @@ def render_report(result, summary: dict, meta: dict) -> str:
         for f in g["findings"]:
             where = f"{CLOUD_LABELS.get(f.cloud, f.cloud)} {f.scope} · {f.region}"
             head = f"- **{f.asset_name}** · {where} · `{f.identifier}`"
+            if f.flag:
+                head += f" · **{f.flag} ({f.curve})**"
             if f.console_url:
                 head += f" · [console]({f.console_url})"
             lines.append(head)
