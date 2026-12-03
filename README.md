@@ -57,9 +57,24 @@ If you name nothing, Claude lists what your credentials can reach and asks which
 
 With more than one account, project or subscription, Claude scans them one at a time and posts a one-line result after each, then the combined result at the end.
 
-**Summary** (the default) gives one table across the clouds: findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. In this mode Claude is shown the totals, the names of the accounts, projects and subscriptions scanned, and the identity used. It is not shown resource names; those stay in the local result files.
+**Summary** (the default) gives one table across the clouds: first what is on the NSA's inventory list (see below), then findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. In this mode Claude is shown the totals, the names of the accounts, projects and subscriptions scanned, and the identity used. It is not shown resource names; those stay in the local result files.
 
 **Verbose** adds every finding with each affected resource, its identifier, console link, the fix command with that resource filled in, difficulty, time, and outage risk with its reason.
+
+## P-256 and Curve25519: the NSA's inventory list
+
+On 2 December 2026 the NSA published an advisory, "Immediate Actions to Push Toward Post-Quantum". As reported, it asks organizations to inventory their use of elliptic curves other than P-384 and P-521, and of EdDSA. That list includes the two curves most of the internet runs on: P-256 and Curve25519 (X25519 and Ed25519).
+
+The scan puts those first. The summary's top row counts every key, certificate and VPN group it found on P-256, Curve25519 or secp256k1, and the verbose report marks each one **NSA: inventory now** with the curve.
+
+What this does and doesn't mean:
+
+- **It is an inventory the NSA asked for, not proof of a break.** The advisory does not say any algorithm is broken, and no public evidence shows that P-256 or Curve25519 is. Some cryptographers read the advisory as a sign these curves are weaker than believed; others point out that the NSA's approved list has left out P-256 since 2015. We flag the curves because the first step is the same either way: know where you use them.
+- **Where the curve is read.** KMS and Key Vault keys, certificates whose key type the cloud reports, SSH and SFTP host keys, and VPN Diffie-Hellman groups. The different spellings (`ECC_NIST_P256`, `prime256v1`, `nistp256`, `EC-P-256`, `ECP256`, IKE group 19, `ed25519`) all map to the same curve.
+- **Where it isn't.** TLS endpoints (load balancers, CDNs, API gateways) are read by policy name, not by curve. Almost every classical TLS policy negotiates Curve25519 or P-256, so treat everything in the "classical key exchange" row as on the list too. A few certificate checks don't read the key type at all; `references/coverage.md` says which.
+- **Hybrid endpoints aren't flagged.** A hybrid key exchange such as X25519MLKEM768 still uses Curve25519, but the ML-KEM half protects the connection even if the curve fails.
+
+The list lives in `skills/pqc-cloud-scan/rules/watchlist.json`, with its sources. We could not fetch the NSA document itself from our tooling, so its content there comes from two published reports; check the advisory before relying on the details.
 
 ## What it reads, and never reads
 

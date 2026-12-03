@@ -187,7 +187,8 @@ class CliTests(unittest.TestCase):
             code, out = self.all_profiles_cli(["scan", "--clouds", "aws", "--aws-profile", profile, "--mode", "verbose",
                                                "--out", str(run_dir / f"aws-{profile}")])
             self.assertEqual(code, 0, out)
-            self.assertIn(f"Result for {profile}: 2 urgent · 1 later · 0 unknown · 1 safe or hybrid · 0 checks not run", out)
+            self.assertIn(f"Result for {profile}: 0 on the NSA inventory list · 2 urgent · 1 later · 0 unknown · "
+                          f"1 safe or hybrid · 0 checks not run", out)
         buf = io.StringIO()
         with TempRules(RULES), mock.patch.object(registry, "load_clouds", lambda: None), contextlib.redirect_stdout(buf):
             code = scan.main(["combine", str(run_dir), "--mode", "verbose"])

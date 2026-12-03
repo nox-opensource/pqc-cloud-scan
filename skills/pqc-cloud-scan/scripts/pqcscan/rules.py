@@ -74,6 +74,16 @@ def group_time(rule_time: dict, n: int) -> Tuple[float, float]:
     return (float(base[0]) + float(per[0]) * n, float(base[1]) + float(per[1]) * n)
 
 
+def flag_for(use) -> Optional[dict]:
+    """The watchlist flag for a vulnerable use on a flagged curve (hybrid and safe uses are not flagged)."""
+    if use.status != "vulnerable" or not use.curve:
+        return None
+    for flag in data.load_watchlist().get("flags", []):
+        if use.curve in flag.get("curves", []):
+            return flag
+    return None
+
+
 def _finding(asset, use, rule: Optional[dict]) -> Finding:
     if rule is None:
         category = "unknown" if use.status == "unknown" else FALLBACK_CATEGORY.get(use.function, "unknown")
@@ -103,7 +113,8 @@ def _finding(asset, use, rule: Optional[dict]) -> Finding:
         verified=verified, sources=sources, asset_id=asset.asset_id, asset_name=asset.name,
         native_id=asset.native_id, console_url=asset.console_url, identifier=use.identifier,
         function=use.function, status=use.status, used_by=sorted(asset.used_by),
-        fix_steps_generic=[generic(s, asset.cloud) for s in fix.get("steps", [])])
+        fix_steps_generic=[generic(s, asset.cloud) for s in fix.get("steps", [])],
+        curve=use.curve, flag=(flag_for(use) or {}).get("label", ""), flag_id=(flag_for(use) or {}).get("id", ""))
 
 
 def evaluate(assets: list) -> List[Finding]:

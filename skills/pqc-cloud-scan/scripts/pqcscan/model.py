@@ -34,6 +34,7 @@ class CryptoUse:
     family: str = ""
     parameter: str = ""
     status: str = ""
+    curve: str = ""  # normalized elliptic-curve name when the identifier shows one, e.g. "P-256"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -116,6 +117,9 @@ class Finding:
     used_by: List[str] = field(default_factory=list)
     # the steps with <placeholders> instead of this resource's names, for the group heading in reports
     fix_steps_generic: List[str] = field(default_factory=list)
+    curve: str = ""
+    flag: str = ""        # short label when an authority asked to inventory this, e.g. "NSA: inventory now"
+    flag_id: str = ""
 
     def sort_key(self) -> tuple:
         return (self.cloud, self.scope, self.region, self.resource_type, self.native_id, self.rule_id,

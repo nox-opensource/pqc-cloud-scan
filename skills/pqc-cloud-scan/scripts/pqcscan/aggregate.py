@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import Counter, OrderedDict
 from typing import Dict, List
 
+from . import data
 from .model import CATEGORIES, CLOUDS, DIFFICULTIES
 from .rules import group_time
 
@@ -52,6 +53,15 @@ def summarize(result, scopes: list) -> dict:
     for row in rows.values():
         row["total"] = sum(row[c] for c in CLOUDS)
 
+    flagged = _empty_row()
+    flagged_curves = Counter()
+    for f in result.findings:
+        if f.flag:
+            flagged[f.cloud] += 1
+            flagged_curves[f.curve] += 1
+    flagged["total"] = sum(flagged[c] for c in CLOUDS)
+    flags = {f["id"]: f for f in data.load_watchlist().get("flags", [])}
+
     gs = groups(result.findings)
     fix_counts = Counter(f.fix_status for f in result.findings if f.category != "unknown")
     fixable = [g for g in gs if g["fix_status"] == "fix_available"]
@@ -78,4 +88,12 @@ def summarize(result, scopes: list) -> dict:
         "groups": gs,
         "scanned": {c: sorted(v) for c, v in scanned.items()},
         "not_checked": rows["not_checked"]["total"],
+        "flagged": flagged,
+        # not in the flagged count, but likely on the same curves: say so instead of implying they are clear
+        "curve_unread": {"key_exchange": sum(1 for f in result.findings
+                                             if f.category == "key_exchange" and f.status == "vulnerable" and not f.curve),
+                         "certificates": sum(1 for f in result.findings if f.identifier == "x509")},
+        "flagged_curves": dict(sorted(flagged_curves.items())),
+        "flags": [flags[i] for i in sorted({f.flag_id for f in result.findings if f.flag_id} & set(flags))]
+                 or list(flags.values())[:1],
     }

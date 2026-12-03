@@ -1,0 +1,29 @@
+{
+  "watchlist_version": "2026.12.03",
+  "curves": [
+    {"curve": "secp256k1", "pattern": "(?i)p[-_]?256k1?\\b|secp256k1"},
+    {"curve": "P-256", "pattern": "(?i)(?<![a-z0-9])p[-_]?256(?!k)|nistp256|prime256v1|secp256r1|ecp256"},
+    {"curve": "P-384", "pattern": "(?i)(?<![a-z0-9])p[-_]?384|nistp384|secp384r1|ecp384|ecc384"},
+    {"curve": "P-521", "pattern": "(?i)(?<![a-z0-9])p[-_]?521|nistp521|secp521r1"},
+    {"curve": "Curve25519", "pattern": "(?i)25519"}
+  ],
+  "kind_curves": [
+    {"kind": "aws.vpn.ike_groups", "curve": "P-256", "pattern": "(?:^dh:|,)19(?:,|$)"},
+    {"kind": "aws.vpn.ike_groups", "curve": "Curve25519", "pattern": "(?:^dh:|,)31(?:,|$)"}
+  ],
+  "flags": [
+    {
+      "id": "nsa-inventory-2026-12",
+      "label": "NSA: inventory now",
+      "title": "On the NSA's inventory list (advisory of 2 December 2026)",
+      "curves": ["P-256", "Curve25519", "secp256k1"],
+      "reason": "NSA's advisory \"Immediate Actions to Push Toward Post-Quantum\" asks organizations to inventory elliptic curves other than P-384 and P-521, and EdDSA. It does not say any algorithm is broken.",
+      "sources": [
+        {"url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+         "note": "the advisory; its content was taken from the two reports below"},
+        {"url": "https://thenextweb.com/news/nsa-encryption-guidance-elliptic-curves-rsa-bitcoin", "verified": "2026-12-03"},
+        {"url": "https://words.filippo.io/nsa-advisory/", "verified": "2026-12-03"}
+      ]
+    }
+  ]
+}
