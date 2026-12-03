@@ -6,9 +6,9 @@ It finds where the cloud relies on RSA, elliptic-curve keys, or classical key ex
 
 ## Why
 
-NSA's CNSA 2.0 requires quantum-resistant algorithms in new national-security acquisitions from 1 January 2027, and US federal civilian systems need post-quantum key exchange by the end of 2030. Traffic and data recorded today can be decrypted once a quantum computer exists (harvest now, decrypt later), so key exchange and data keys are the urgent part; signatures can only be forged later.
+NSA's CNSA 2.0 requires quantum-resistant algorithms in new national-security acquisitions from 1 January 2027, and a US executive order requires high-value and high-impact federal civilian systems to use post-quantum key exchange by the end of 2030. Traffic and data recorded today can be decrypted once a quantum computer exists (harvest now, decrypt later), so key exchange and data keys are the urgent part; signatures can only be forged later.
 
-No open-source tool inventories all three clouds and estimates the effort and outage risk of the fixes. This one does the configuration side. The scanner is plain Python that collects data deterministically; Claude explains the results and looks for what the built-in checks missed.
+When we built this we found no open-source tool that inventories all three clouds and estimates the effort and outage risk of the fixes; several cover parts of it (listed in `skills/pqc-cloud-scan/references/coverage.md`). This one does the configuration side. The scanner is plain Python that collects data deterministically; Claude explains the results and looks for what the built-in checks missed.
 
 ## Install
 
@@ -48,11 +48,16 @@ If you name nothing, Claude lists what your credentials can reach and asks which
 **Before scanning anything**, an access check runs for each selected scope:
 - Are you signed in? If not, it shows the sign-in command and stops.
 - Is every required read permission present? If not, it shows what is missing, the smallest role that grants it, and the grant commands for someone who manages access to run. It stops. You can tell Claude to continue without a permission; those checks are then reported as not checked.
-- Can the identity write? If so, it recommends a read-only identity and continues only if you explicitly confirm. The scan itself stays read-only either way.
+- Can the identity write? If it clearly can, the scan recommends a read-only identity and continues only if you explicitly confirm. The scan itself stays read-only either way. This check is best-effort and recognizes broad admin access only:
+  - AWS: the root user, or `AdministratorAccess`, `PowerUserAccess` or `IAMFullAccess` attached directly to the user or role.
+  - GCP: an Owner or Editor role bound directly to the account on the project.
+  - Azure: an Owner, Contributor or User Access Administrator role assignment.
+
+  Anything else, such as write access through a group on AWS or GCP, an inline or custom policy, or a role inherited from a folder or organization, shows as "couldn't tell" and the scan continues. Don't read "couldn't tell" as "read-only".
 
 With more than one account, project or subscription, Claude scans them one at a time and posts a one-line result after each, then the combined result at the end.
 
-**Summary** (the default) gives one table across the clouds: findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. Claude sees only totals, no resource names.
+**Summary** (the default) gives one table across the clouds: findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. In this mode Claude is shown the totals, the names of the accounts, projects and subscriptions scanned, and the identity used. It is not shown resource names; those stay in the local result files.
 
 **Verbose** adds every finding with each affected resource, its identifier, console link, the fix command with that resource filled in, difficulty, time, and outage risk with its reason.
 
@@ -115,6 +120,17 @@ Exit codes: 0 ok, 2 usage, 3 missing read access, 4 identity can write, 5 not si
 AWS: KMS, ACM, IAM server certificates, ALB/NLB, Classic Load Balancers, CloudFront, API Gateway, Transfer Family, Site-to-Site VPN, EC2 key pairs, RDS/Aurora CAs. GCP: Cloud KMS, load balancer SSL policies and proxies, SSL certificates, Certificate Manager, Cloud VPN, service-account keys, SSH keys in metadata, Cloud SQL CAs. Azure: Key Vault keys and certificates, Front Door, Application Gateway, App Service, VPN Gateway, VM SSH keys, customer-managed keys for Storage and disks.
 
 It reads cloud configuration only. It does not see inside workloads (application TLS, SSH servers), source code, container images or live handshakes. Government and sovereign clouds are not covered yet. See `skills/pqc-cloud-scan/references/coverage.md` for the full list and what comes next.
+
+## How well tested
+
+v0.1 is new. Here is what has and hasn't run against real resources.
+
+- **Google Cloud:** scanned across 19 real projects. Load balancer policies, SSL certificates, Certificate Manager, Cloud SQL, Cloud KMS and SSH-key checks have seen real resources. The Cloud VPN and service-account key checks have not: those projects had none.
+- **AWS:** every check ran without errors in all 17 enabled regions of a real account, but that account held almost nothing. Only the KMS check has seen a real resource. The other AWS checks are tested against response shapes taken from AWS documentation.
+- **Azure:** every check ran without errors on a real but empty subscription. All Azure checks are tested against documented response shapes only.
+- **Read-only behaviour:** after a scan of the AWS account, CloudTrail showed no write calls from the scanning identity. The guard and both install methods (plugin and plain skill) were exercised in real Claude Code sessions.
+
+So a parsing bug on real AWS or Azure resources is possible. If a check reports nothing where you know resources exist, please open an issue; `coverage.json` shows which checks ran.
 
 ## Contributing a collector
 
