@@ -93,9 +93,11 @@ def _job(runner, scope, c, region: str, reach: Dict[tuple, bool]) -> Tuple[List[
 
 
 def run_scan(runner, scopes: Iterable, max_workers: int = 8,
-             skip: Optional[Set[Tuple[str, str]]] = None) -> ScanResult:
-    """skip: {(scope_id, collector_name)} to leave out (missing permission the user chose to skip)."""
+             skip: Optional[Set[Tuple[str, str]]] = None, progress=None) -> ScanResult:
+    """skip: {(scope_id, collector_name)} to leave out (missing permission the user chose to skip).
+    progress(scope, done, total, resources, checks_not_run) is called as each scope finishes collecting."""
     skip = skip or set()
+    scopes = list(scopes)
     jobs = []
     coverage: List[Coverage] = []
     for scope in scopes:
@@ -111,9 +113,20 @@ def run_scan(runner, scopes: Iterable, max_workers: int = 8,
     assets: List[Asset] = []
     reach: Dict[tuple, bool] = {}
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        for found, cov in ex.map(lambda j: _job(runner, *j, reach), jobs):
+        tally = {}  # per scope: [jobs left, resources, checks not run]
+        for scope, _, _ in jobs:
+            tally.setdefault(id(scope), [0, 0, 0])[0] += 1
+        finished = 0
+        for (scope, _, _), (found, cov) in zip(jobs, ex.map(lambda j: _job(runner, *j, reach), jobs)):
             assets.extend(found)
             coverage.append(cov)
+            t = tally[id(scope)]
+            t[0] -= 1
+            t[1] += len(found)
+            t[2] += cov.status in ("not_checked", "partial")
+            if t[0] == 0 and progress is not None:
+                finished += 1
+                progress(scope, finished, len(tally), t[1], t[2])
     coverage = _collapse_policy_regions(coverage)
     for a in assets:
         classify.classify_asset(a)

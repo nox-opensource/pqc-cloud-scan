@@ -1,6 +1,6 @@
 # Set up read-only AWS access
 
-The scan makes only `describe`, `list` and `get` calls. It never reads secret values, key material, pre-shared keys or object contents. It scans one account per run, in every enabled region (or the ones you pass with `--aws-region`).
+The scan makes only `describe`, `list` and `get` calls. It never reads secret values, key material, pre-shared keys or object contents. Each CLI profile is one account: the scan covers the profiles you name with `--aws-profile`, or every signed-in profile with `--aws-all-profiles` (each account once), in every enabled region (or the ones you pass with `--aws-region`).
 
 ## 1. Sign in
 

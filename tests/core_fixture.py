@@ -47,15 +47,20 @@ def install(can_write="no", lb_error=None, cert_error=None):
                         probe=["elbv2", "describe-listeners"])
     def _lb(ctx, region):
         ctx.call(["elbv2", "describe-listeners"], region)
-        return [lb("web", "ELBSecurityPolicy-2016-08"), lb("api", "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"),
-                lb("old", "ELBSecurityPolicy-TLS-1-0-2015-04")]
+        found = [lb("web", "ELBSecurityPolicy-2016-08"), lb("api", "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"),
+                 lb("old", "ELBSecurityPolicy-TLS-1-0-2015-04")]
+        for a in found:
+            a.scope = ctx.scope.id
+        return found
 
     @registry.collector(cloud="aws", name="aws.cert", service="acm", regional=True,
                         operations=[("acm", "list-certificates")], permissions=["acm:ListCertificates"],
                         probe=["acm", "list-certificates"])
     def _cert(ctx, region):
         ctx.call(["acm", "list-certificates"], region)
-        return [cert("example.com")]
+        found = [cert("example.com")]
+        found[0].scope = ctx.scope.id
+        return found
 
     responses = {"aws elbv2 describe-listeners": {}, "aws acm list-certificates": {}}
     errors = {}

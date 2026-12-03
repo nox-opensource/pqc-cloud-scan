@@ -140,6 +140,83 @@ class CliTests(unittest.TestCase):
         self.assertIn("Not signed in: expired", out)
         self.assertIn("run the login command", out)
 
+    def all_profiles_cli(self, argv):
+        responses, errors = install()
+        registry.clear()
+        install()  # collectors
+        registry.register_adapter(FakeAdapter("aws", ops=[("sts", "get-caller-identity")], scopes=[
+            Scope(cloud="aws", id="111122223333", label="prod (111122223333)", profile="prod", regions=["r1"]),
+            Scope(cloud="aws", id="444455556666", label="dev (444455556666)", profile="dev", regions=["r1"]),
+            Scope(cloud="aws", id="111122223333", label="prod-readonly (111122223333)", profile="prod-readonly",
+                  regions=["r1"]),
+            Scope(cloud="aws", id="", label="old", profile="old", status="sign-in expired")]))
+        buf = io.StringIO()
+        with TempRules(RULES), mock.patch.object(scan, "make_runner", return_value=FakeRunner(responses, errors)), \
+                mock.patch.object(registry, "load_clouds", lambda: None), contextlib.redirect_stdout(buf):
+            code = scan.main(argv)
+        return code, buf.getvalue()
+
+    def test_all_aws_profiles_scans_each_account_once_and_names_what_it_skipped(self):
+        code, out = self.all_profiles_cli(["scan", "--aws-all-profiles", "--out", self.tmp.name])
+        self.assertEqual(code, 0, out)
+        run = json.loads((Path(self.tmp.name) / "run.json").read_text())
+        self.assertEqual([(s["id"], s["profile"]) for s in run["scopes"]],
+                         [("111122223333", "prod"), ("444455556666", "dev")])
+        self.assertIn("[AWS] old skipped, sign-in expired (not_signed_in)", out)
+        self.assertIn("run the login command", out)
+        self.assertIn("[AWS] prod-readonly (111122223333) skipped, same account (duplicate): "
+                      "account 111122223333 is already scanned through profile prod", out)
+        self.assertIn("Scanned: AWS 2 accounts", out)
+
+    def test_plan_prints_one_scan_per_scope_and_combine_merges_them(self):
+        run_dir = Path(self.tmp.name) / "run"
+        code, out = self.all_profiles_cli(["plan", "--aws-all-profiles", "--mode", "verbose", "--out", str(run_dir)])
+        self.assertEqual(code, 0, out)
+        lines = [l for l in out.splitlines() if l.startswith("python3 ")]
+        self.assertEqual(len(lines), 3)  # two accounts, then combine
+        self.assertIn("scan --clouds aws --aws-profile prod --mode verbose --out", lines[0])
+        self.assertIn("--aws-profile dev", lines[1])
+        self.assertIn(f"combine {run_dir} --mode verbose", lines[2])
+        self.assertIn("# skipped: AWS old (sign-in expired)", out)
+        # every printed command passes the read-only guard as it stands
+        from pqcscan.guard_rules import check_bash
+        for l in lines:
+            self.assertTrue(check_bash(l.split("   # ")[0], str(Path(scan.__file__).resolve().parents[1]))[0], l)
+        # run the two scans the way the plan says, then combine
+        for profile, acct in (("prod", "111122223333"), ("dev", "444455556666")):
+            code, out = self.all_profiles_cli(["scan", "--clouds", "aws", "--aws-profile", profile, "--mode", "verbose",
+                                               "--out", str(run_dir / f"aws-{profile}")])
+            self.assertEqual(code, 0, out)
+            self.assertIn(f"Result for {profile}: 2 urgent · 1 later · 0 unknown · 1 safe or hybrid · 0 checks not run", out)
+        buf = io.StringIO()
+        with TempRules(RULES), mock.patch.object(registry, "load_clouds", lambda: None), contextlib.redirect_stdout(buf):
+            code = scan.main(["combine", str(run_dir), "--mode", "verbose"])
+        self.assertEqual(code, 0)
+        self.assertIn("Scanned: AWS 2 accounts", buf.getvalue())
+        self.assertIn("| Classical key exchange (TLS endpoints, VPNs, SFTP) | 4 | 0 | 0 | 4 |", buf.getvalue())
+        self.assertTrue((run_dir / "combined" / "report.md").exists())
+        combined = json.loads((run_dir / "combined" / "findings.json").read_text())
+        self.assertEqual(len(combined), 6)
+
+    def test_plan_stops_like_the_access_check(self):
+        code, out = self.run_cli(["plan", "--clouds", "aws"], can_write="yes")
+        self.assertEqual(code, 4)
+        self.assertNotIn("python3 ", out)
+
+    def test_combine_without_results_is_a_usage_error(self):
+        err = io.StringIO()
+        with mock.patch.object(registry, "load_clouds", lambda: None), contextlib.redirect_stderr(err):
+            self.assertEqual(scan.main(["combine", self.tmp.name]), 2)
+
+    def test_all_aws_profiles_names_only_aws(self):
+        args = scan.parse_args(["scan", "--aws-all-profiles"])
+        self.assertEqual(scan.requested_clouds(args), ["aws"])
+        self.assertFalse(scan.nothing_named(args))
+
+    def test_aws_profile_is_repeatable(self):
+        args = scan.parse_args(["scan", "--aws-profile", "prod", "--aws-profile", "dev"])
+        self.assertEqual(args.aws_profile, ["prod", "dev"])
+
     def test_list_shows_scopes_whose_sign_in_expired(self):
         responses, errors = install()
         registry.clear()
