@@ -1,0 +1,14 @@
+{
+  "Items": [
+    {
+      "DomainName": "http.example.com",
+      "DomainNameConfigurations": [
+        {
+          "ApiGatewayDomainName": "d-bbbb.execute-api.us-east-1.amazonaws.com",
+          "EndpointType": "REGIONAL",
+          "SecurityPolicy": "TLS_1_2"
+        }
+      ]
+    }
+  ]
+}

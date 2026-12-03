@@ -1,0 +1,14 @@
+{
+  "Certificate": {
+    "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/2222bbbb-0000-4000-8000-000000000001",
+    "DomainName": "www.example.com",
+    "Status": "ISSUED",
+    "Type": "AMAZON_ISSUED",
+    "KeyAlgorithm": "RSA-2048",
+    "InUseBy": [
+      "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/example-alb/aaaaaaaaaaaaaaaa"
+    ],
+    "SignatureAlgorithm": "SHA256WITHRSA",
+    "Serial": "00:11"
+  }
+}

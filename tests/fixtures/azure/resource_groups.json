@@ -1,0 +1,10 @@
+[
+  {
+    "name": "rg-example",
+    "location": "westeurope"
+  },
+  {
+    "name": "rg-empty",
+    "location": "westeurope"
+  }
+]

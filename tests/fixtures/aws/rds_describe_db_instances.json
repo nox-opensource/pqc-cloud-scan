@@ -1,0 +1,15 @@
+{
+  "DBInstances": [
+    {
+      "DBInstanceIdentifier": "example-db",
+      "DBInstanceArn": "arn:aws:rds:us-east-1:111122223333:db:example-db",
+      "Engine": "postgres",
+      "MasterUsername": "admin",
+      "CACertificateIdentifier": "rds-ca-rsa2048-g1",
+      "Endpoint": {
+        "Address": "example-db.abcdef.us-east-1.rds.amazonaws.com",
+        "Port": 5432
+      }
+    }
+  ]
+}

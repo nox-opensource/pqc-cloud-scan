@@ -1,0 +1,14 @@
+{
+  "Aliases": [
+    {
+      "AliasName": "alias/example-signing",
+      "AliasArn": "arn:aws:kms:us-east-1:111122223333:alias/example-signing",
+      "TargetKeyId": "1111aaaa-0000-4000-8000-000000000001"
+    },
+    {
+      "AliasName": "alias/aws/s3",
+      "AliasArn": "arn:aws:kms:us-east-1:111122223333:alias/aws/s3",
+      "TargetKeyId": "1111aaaa-0000-4000-8000-000000000003"
+    }
+  ]
+}

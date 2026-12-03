@@ -1,0 +1,29 @@
+[
+  {
+    "name": "modern-deferred",
+    "profile": "MODERN",
+    "minTlsVersion": "TLS_1_2",
+    "postQuantumKeyExchange": "DEFERRED",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/modern-deferred"
+  },
+  {
+    "name": "modern-default",
+    "profile": "MODERN",
+    "minTlsVersion": "TLS_1_2",
+    "postQuantumKeyExchange": "DEFAULT",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/modern-default"
+  },
+  {
+    "name": "plain",
+    "profile": "COMPATIBLE",
+    "minTlsVersion": "TLS_1_0",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/plain"
+  },
+  {
+    "name": "reg-deferred",
+    "profile": "MODERN",
+    "postQuantumKeyExchange": "DEFERRED",
+    "region": "https://www.googleapis.com/compute/v1/projects/example-project/regions/us-east1",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/regions/us-east1/sslPolicies/reg-deferred"
+  }
+]

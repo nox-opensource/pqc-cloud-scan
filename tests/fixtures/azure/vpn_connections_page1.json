@@ -1,0 +1,29 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/connections/conn-custom",
+      "name": "conn-custom",
+      "location": "westeurope",
+      "properties": {
+        "connectionType": "IPsec",
+        "sharedKey": "PSK-SENTINEL",
+        "ipsecPolicies": [
+          {
+            "dhGroup": "DHGroup14",
+            "pfsGroup": "PFS14",
+            "ikeEncryption": "AES256"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/connections/conn-default",
+      "name": "conn-default",
+      "location": "westeurope",
+      "properties": {
+        "connectionType": "Vnet2Vnet"
+      }
+    }
+  ],
+  "nextLink": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/connections?api-version=2023-09-01&$skiptoken=abc%3D%3D"
+}

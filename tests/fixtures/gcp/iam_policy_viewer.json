@@ -1,0 +1,16 @@
+{
+  "bindings": [
+    {
+      "role": "roles/viewer",
+      "members": [
+        "user:scanner@example.com"
+      ]
+    },
+    {
+      "role": "roles/owner",
+      "members": [
+        "group:admins@example.com"
+      ]
+    }
+  ]
+}

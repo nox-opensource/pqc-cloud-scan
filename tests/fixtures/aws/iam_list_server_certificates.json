@@ -1,0 +1,12 @@
+{
+  "ServerCertificateMetadataList": [
+    {
+      "Path": "/",
+      "ServerCertificateName": "example-cert",
+      "ServerCertificateId": "ASCAEXAMPLE1234567890",
+      "Arn": "arn:aws:iam::111122223333:server-certificate/example-cert",
+      "UploadDate": "2025-01-01T00:00:00+00:00",
+      "Expiration": "2027-01-01T00:00:00+00:00"
+    }
+  ]
+}

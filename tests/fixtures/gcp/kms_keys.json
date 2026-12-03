@@ -1,0 +1,26 @@
+[
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/signer",
+    "purpose": "ASYMMETRIC_SIGN",
+    "versionTemplate": {
+      "algorithm": "RSA_SIGN_PSS_2048_SHA256",
+      "protectionLevel": "SOFTWARE"
+    }
+  },
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/pq-signer",
+    "purpose": "ASYMMETRIC_SIGN",
+    "versionTemplate": {
+      "algorithm": "PQ_SIGN_ML_DSA_65",
+      "protectionLevel": "SOFTWARE"
+    }
+  },
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/data",
+    "purpose": "ENCRYPT_DECRYPT",
+    "versionTemplate": {
+      "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+      "protectionLevel": "SOFTWARE"
+    }
+  }
+]

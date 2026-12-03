@@ -1,0 +1,21 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/stcmk",
+    "name": "stcmk",
+    "location": "westeurope",
+    "encryption": {
+      "keySource": "Microsoft.Keyvault",
+      "keyVaultProperties": {
+        "keyName": "k"
+      }
+    }
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/stplain",
+    "name": "stplain",
+    "location": "westeurope",
+    "encryption": {
+      "keySource": "Microsoft.Storage"
+    }
+  }
+]

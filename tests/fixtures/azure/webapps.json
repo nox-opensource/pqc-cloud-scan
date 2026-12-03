@@ -1,0 +1,18 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Web/sites/app-example",
+    "name": "app-example",
+    "location": "West Europe",
+    "kind": "app,linux",
+    "siteConfig": {
+      "minTlsVersion": "1.2",
+      "appSettings": [
+        {
+          "name": "DB_PASSWORD",
+          "value": "APPSETTING-SENTINEL"
+        }
+      ],
+      "connectionStrings": null
+    }
+  }
+]

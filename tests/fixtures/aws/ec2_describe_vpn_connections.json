@@ -1,0 +1,141 @@
+{
+  "VpnConnections": [
+    {
+      "VpnConnectionId": "vpn-1111aaaa2222bbbb3",
+      "State": "available",
+      "Type": "ipsec.1",
+      "CustomerGatewayId": "cgw-1111aaaa",
+      "Options": {
+        "StaticRoutesOnly": false,
+        "TunnelOptions": [
+          {
+            "OutsideIpAddress": "203.0.113.10",
+            "TunnelInsideCidr": "169.254.10.0/30",
+            "PreSharedKey": "EXAMPLE-SECRET-NOT-REAL",
+            "Phase1DHGroupNumbers": [
+              {
+                "Value": 2
+              },
+              {
+                "Value": 14
+              },
+              {
+                "Value": 15
+              },
+              {
+                "Value": 16
+              },
+              {
+                "Value": 17
+              },
+              {
+                "Value": 18
+              },
+              {
+                "Value": 19
+              },
+              {
+                "Value": 20
+              },
+              {
+                "Value": 21
+              },
+              {
+                "Value": 22
+              },
+              {
+                "Value": 23
+              },
+              {
+                "Value": 24
+              }
+            ],
+            "Phase2DHGroupNumbers": [
+              {
+                "Value": 5
+              },
+              {
+                "Value": 14
+              },
+              {
+                "Value": 15
+              },
+              {
+                "Value": 16
+              },
+              {
+                "Value": 17
+              },
+              {
+                "Value": 18
+              },
+              {
+                "Value": 19
+              },
+              {
+                "Value": 20
+              },
+              {
+                "Value": 21
+              },
+              {
+                "Value": 22
+              },
+              {
+                "Value": 23
+              },
+              {
+                "Value": 24
+              }
+            ],
+            "IkeVersions": [
+              {
+                "Value": "ikev2"
+              }
+            ]
+          },
+          {
+            "OutsideIpAddress": "203.0.113.11",
+            "TunnelInsideCidr": "169.254.10.0/30",
+            "PreSharedKey": "EXAMPLE-SECRET-NOT-REAL",
+            "Phase1DHGroupNumbers": [
+              {
+                "Value": 20
+              }
+            ],
+            "Phase2DHGroupNumbers": [
+              {
+                "Value": 20
+              }
+            ],
+            "IkeVersions": [
+              {
+                "Value": "ikev2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "VpnConnectionId": "vpn-9999zzzz8888yyyy7",
+      "State": "deleted",
+      "Options": {
+        "TunnelOptions": [
+          {
+            "OutsideIpAddress": "203.0.113.12",
+            "TunnelInsideCidr": "169.254.10.0/30",
+            "PreSharedKey": "EXAMPLE-SECRET-NOT-REAL",
+            "Phase1DHGroupNumbers": [],
+            "Phase2DHGroupNumbers": [],
+            "IkeVersions": [
+              {
+                "Value": "ikev2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

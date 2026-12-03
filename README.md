@@ -1,0 +1,137 @@
+# pqc-cloud-scan
+
+A Claude Code skill that scans your AWS, Google Cloud and Azure environments, read-only, for pre-quantum cryptography and tells you how to fix each finding.
+
+It finds where the cloud relies on RSA, elliptic-curve keys, or classical key exchange in TLS, IKE and SSH. For each finding it reports the fix, how hard it is, roughly how long it takes, and how likely the change is to cause an outage. Where no fix exists, it says so in bold: **No fix available yet** or **No fix without replacing it**.
+
+## Why
+
+NSA's CNSA 2.0 requires quantum-resistant algorithms in new national-security acquisitions from 1 January 2027, and US federal civilian systems need post-quantum key exchange by the end of 2030. Traffic and data recorded today can be decrypted once a quantum computer exists (harvest now, decrypt later), so key exchange and data keys are the urgent part; signatures can only be forged later.
+
+No open-source tool inventories all three clouds and estimates the effort and outage risk of the fixes. This one does the configuration side. The scanner is plain Python that collects data deterministically; Claude explains the results and looks for what the built-in checks missed.
+
+## Install
+
+**Claude Code plugin** (recommended: plugin skills keep the read-only guard hook even under strict enterprise settings):
+
+```
+/plugin marketplace add nox-opensource/pqc-cloud-scan
+/plugin install pqc-cloud-scan@nox-opensource
+```
+
+**As a skill, with the skills CLI:**
+
+```
+npx skills add nox-opensource/pqc-cloud-scan
+```
+
+**Manually:** copy `skills/pqc-cloud-scan/` into `~/.claude/skills/` (or a project's `.claude/skills/`).
+
+Requirements: macOS or Linux (v0.1 is untested on Windows), Python 3.9 or later (standard library only; nothing to `pip install`) and the CLIs of the clouds you want scanned, already signed in: `aws` (v2), `gcloud`, `az`.
+
+## Usage
+
+```
+/pqc-cloud-scan                                  lists what you can reach and asks what to scan
+/pqc-cloud-scan verbose                          full detail, per resource
+/pqc-cloud-scan summary aws gcp                  limit which clouds are scanned
+/pqc-cloud-scan verbose aws:prod gcp:acme-prod   one AWS profile, one GCP project
+/pqc-cloud-scan gcp:all azure:all                every project and subscription you can see
+```
+
+Installed as a plugin, the command is `/pqc-cloud-scan:pqc-cloud-scan` (same arguments). You can also just ask: "check our prod AWS account for quantum-vulnerable crypto".
+
+`aws:<profile>`, `gcp:<project>` (repeatable), `gcp:all`, `azure:<subscription>` (repeatable) and `azure:all` choose the scope. AWS is one profile (one account) per run. You can also ask in plain words, for example "check only our prod AWS account for quantum-vulnerable crypto".
+
+If you name nothing, Claude lists what your credentials can reach and asks which to scan.
+
+**Before scanning anything**, an access check runs for each selected scope:
+- Are you signed in? If not, it shows the sign-in command and stops.
+- Is every required read permission present? If not, it shows what is missing, the smallest role that grants it, and the grant commands for someone who manages access to run. It stops. You can tell Claude to continue without a permission; those checks are then reported as not checked.
+- Can the identity write? If so, it recommends a read-only identity and continues only if you explicitly confirm. The scan itself stays read-only either way.
+
+**Summary** (the default) gives one table across the clouds: findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. Claude sees only totals, no resource names.
+
+**Verbose** adds every finding with each affected resource, its identifier, console link, the fix command with that resource filled in, difficulty, time, and outage risk with its reason.
+
+## What it reads, and never reads
+
+**Reads:** configuration metadata through the cloud CLIs, using list, describe and get calls that are declared in the scanner's registry: key types and algorithms, certificate key algorithms, TLS policies, VPN tunnel settings, SSH public keys, certificate authorities. Public certificates and public keys only.
+
+**Never reads:** secret values, parameter values, app settings, environment variables, startup scripts or user data, object or blob contents, access tokens. Collectors drop every metadata field they don't classify. Nothing is sent anywhere except to the cloud APIs through your own CLIs, and there is no telemetry.
+
+Two reads return more than the scan needs, and the CLIs can't ask the server to leave it out: AWS `ec2 describe-vpn-connections` returns the tunnels' pre-shared keys, and GCP instance and project metadata include startup scripts. For these the scanner asks the CLI for a projection (`--query` for the AWS CLI, a `--format` `filter()` for gcloud) that keeps only the fields it classifies. The pre-shared keys and the other metadata items therefore pass through the AWS CLI's or gcloud's own process memory, but are projected away inside that process: the scanner never sees them, and they are never kept or written.
+
+## Read-only: four layers, and their limits
+
+Only the first is a hard guarantee. The others catch mistakes, including Claude's.
+
+1. **A read-only identity.** Run the scan with a read-only role: AWS `SecurityAudit` plus `ViewOnlyAccess` (or a minimal custom policy) with an explicit deny on data reads, GCP `roles/viewer` with `roles/iam.securityReviewer` and `roles/cloudkms.viewer`, Azure `Reader` (plus `Key Vault Reader` for certificates). This is the only layer the cloud enforces. `scan.py permissions --cloud <aws|gcp|azure>` prints exactly what the scan needs.
+2. **A command guard.** The skill installs a `PreToolUse` hook (`scripts/guard.py`) that denies cloud-CLI commands that aren't reads (`aws`, `gcloud`, `az`, and `gsutil`, `bq`, `azcopy`, `eksctl`, `cdk`, `sam`), reads that return secrets or data (for example `get-secret-value`, `secrets versions access`, `az keyvault secret show`), chained or piped cloud commands, cloud commands run through `bash -c`, `xargs`, `awk`, `sed` and the like, writes through Terraform, Pulumi, kubectl and helm, `curl` or `wget` to cloud endpoints and instance metadata endpoints, and MCP tools that look like cloud writes. It matches commands by pattern, so it can be fooled by commands it can't parse; when it can't parse a cloud command it denies. It is active from the skill's first use until the session ends or `/clear`, so cloud writes stay blocked in that session after a scan.
+3. **The scanner's runner.** Every call goes through one function that checks it against the declared operations before running it, as an argument list, never through a shell. Anything else raises.
+4. **The instructions.** `SKILL.md` starts with the read-only rules: no writes, no secrets, fixes are printed for a person to run, never applied.
+
+Honest limits: layers 2 to 4 are guardrails, not a sandbox. If you run the scanner with a credential that can write, only your own care and layers 3 and 4 stand between a bug and a change. Use a read-only identity.
+
+## Outputs
+
+Files go to `./pqc-scan-results/<YYYY-MM-DDTHHMMSS>/` (or `--out`). A folder the scan creates is readable only by you (mode 700) and holds a `.gitignore` containing `*`, so the results aren't committed by accident.
+
+| File | Contents |
+|---|---|
+| `summary.md` | The summary (always) |
+| `report.md` | Per-resource report (verbose only) |
+| `findings.json` | Findings with fix status, steps, difficulty, time, outage risk |
+| `inventory.json` | Every asset the scan read, with its crypto attributes |
+| `coverage.json` | What was checked, and what wasn't with the permission needed |
+| `preflight.json` | The access check |
+| `run.json` | Tool and rules version, scope, timings (the only file with timestamps) |
+
+Results are deterministic: an unchanged environment gives the same findings in the same order. The folder can contain resource names and identifiers; treat it as sensitive.
+
+## Running without Claude
+
+```
+python3 skills/pqc-cloud-scan/scripts/scan.py list
+python3 skills/pqc-cloud-scan/scripts/scan.py permissions --cloud aws
+python3 skills/pqc-cloud-scan/scripts/scan.py preflight --clouds aws --aws-profile prod
+python3 skills/pqc-cloud-scan/scripts/scan.py scan --mode verbose --clouds aws,gcp --aws-profile prod --gcp-project acme-prod
+```
+
+Flags: `--clouds`, `--aws-profile`, `--aws-region` (repeatable), `--gcp-project` (repeatable), `--gcp-all-projects`, `--gcp-impersonate`, `--gcp-access-token-file`, `--azure-subscription` (repeatable), `--azure-all-subscriptions`, `--out`, `--max-workers`, `--allow-write-identity`, `--continue-without-permissions`.
+
+With no `--clouds` and no scope flags it scans the current context of every installed CLI: AWS with `AWS_PROFILE` or, if that is unset, whatever the AWS CLI's own credential chain finds (environment variables, the default profile, an instance or container role); the active gcloud project; the active Azure subscription. A cloud whose CLI isn't installed or isn't signed in is skipped and named in the access check; the run stops only if no cloud is left. A cloud you name explicitly must be ready, or the run stops.
+
+`--max-workers N` (default 8) sets how many collector calls run at once (one per collector, scope and region). Lower it if a cloud API throttles you; raise it to speed up large scans, such as many GCP projects or every AWS region. Within one GCP project a collector makes at most 4 calls at a time.
+
+Exit codes: 0 ok, 2 usage, 3 missing read access, 4 identity can write, 5 not signed in. That makes it usable in CI.
+
+## What v0.1 covers
+
+AWS: KMS, ACM, IAM server certificates, ALB/NLB, Classic Load Balancers, CloudFront, API Gateway, Transfer Family, Site-to-Site VPN, EC2 key pairs, RDS/Aurora CAs. GCP: Cloud KMS, load balancer SSL policies and proxies, SSL certificates, Certificate Manager, Cloud VPN, service-account keys, SSH keys in metadata, Cloud SQL CAs. Azure: Key Vault keys and certificates, Front Door, Application Gateway, App Service, VPN Gateway, VM SSH keys, customer-managed keys for Storage and disks.
+
+It reads cloud configuration only. It does not see inside workloads (application TLS, SSH servers), source code, container images or live handshakes. Government and sovereign clouds are not covered yet. See `skills/pqc-cloud-scan/references/coverage.md` for the full list and what comes next.
+
+## Contributing a collector
+
+Collectors are small functions registered in `skills/pqc-cloud-scan/scripts/pqcscan/registry.py`, one per cloud surface, in `pqcscan/clouds/`.
+
+1. Add a function decorated with `@registry.collector(...)` that declares its cloud, name, service, whether it is regional, the exact CLI operations it calls, the permissions they need, and a cheap probe command for the access check. It returns normalized assets with their crypto attributes. Declared operations are the only calls the runner allows.
+2. Keep it read-only and metadata-only: no call that returns a secret, data or a token, and drop every field you don't classify.
+3. Add classification and finding rules in `rules/<cloud>.json`. Any `hybrid` or `safe` classification, and any fix status other than `unconfirmed`, needs official `sources`; without them the code downgrades it.
+4. Add tests with fixtures in `tests/`, and run them from the repo root: `python3 -m unittest discover -s tests -t .`.
+5. Python 3.9 syntax, standard library only.
+
+Found a service the scanner misses? Open a "Suggest a new check" issue: the service, why it matters, the API and fields, and a redacted sample. After a verbose scan, the skill drafts these for you. More in `CONTRIBUTING.md`.
+
+## Security
+
+Found a way to make the skill write to a cloud, read a secret, or get past the guard? Please report it privately: see `SECURITY.md`.
+
+## Disclaimer
+
+Difficulty, time and outage-risk estimates are guidance for planning, not commitments, and they can't know your clients, partners or change rules. "Not checked" means not checked, not fine. A result of no findings is not a statement that an environment is quantum-safe. This is not legal, compliance or investment advice.
+
+## License
+
+Apache-2.0. See `LICENSE`.

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/data/cryptoKeyVersions/1",
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "state": "ENABLED",
+    "protectionLevel": "SOFTWARE",
+    "createTime": "2026-01-01T00:00:00Z"
+  },
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/data/cryptoKeyVersions/2",
+    "algorithm": "FUTURE_ALGORITHM_X",
+    "state": "ENABLED",
+    "protectionLevel": "SOFTWARE",
+    "createTime": "2026-01-01T00:00:00Z"
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "DistributionList": {
+    "Marker": "",
+    "MaxItems": 100,
+    "IsTruncated": false,
+    "Quantity": 2,
+    "Items": [
+      {
+        "Id": "E1EXAMPLE111",
+        "ARN": "arn:aws:cloudfront::111122223333:distribution/E1EXAMPLE111",
+        "Status": "Deployed",
+        "DomainName": "d1111example.cloudfront.net",
+        "Aliases": {
+          "Quantity": 0
+        },
+        "Origins": {
+          "Quantity": 1,
+          "Items": [
+            {
+              "Id": "o1",
+              "DomainName": "origin.example.com",
+              "CustomOriginConfig": {
+                "HTTPPort": 80,
+                "HTTPSPort": 443,
+                "OriginProtocolPolicy": "https-only",
+                "OriginSslProtocols": {
+                  "Quantity": 1,
+                  "Items": [
+                    "TLSv1.2"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "ViewerCertificate": {
+          "CloudFrontDefaultCertificate": false,
+          "ACMCertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/2222bbbb-0000-4000-8000-000000000001",
+          "SSLSupportMethod": "sni-only",
+          "MinimumProtocolVersion": "TLSv1.2_2021"
+        }
+      },
+      {
+        "Id": "E2EXAMPLE222",
+        "ARN": "arn:aws:cloudfront::111122223333:distribution/E2EXAMPLE222",
+        "Status": "Deployed",
+        "DomainName": "d2222example.cloudfront.net",
+        "Aliases": {
+          "Quantity": 0
+        },
+        "Origins": {
+          "Quantity": 1,
+          "Items": [
+            {
+              "Id": "o2",
+              "DomainName": "example-bucket.s3.amazonaws.com",
+              "S3OriginConfig": {
+                "OriginAccessIdentity": ""
+              }
+            }
+          ]
+        },
+        "ViewerCertificate": {
+          "CloudFrontDefaultCertificate": true,
+          "MinimumProtocolVersion": "TLSv1"
+        }
+      }
+    ]
+  }
+}

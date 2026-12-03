@@ -1,0 +1,24 @@
+{
+  "LoadBalancers": [
+    {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/example-alb/aaaaaaaaaaaaaaaa",
+      "DNSName": "example-alb-1.us-east-1.elb.amazonaws.com",
+      "LoadBalancerName": "example-alb",
+      "Scheme": "internet-facing",
+      "Type": "application",
+      "State": {
+        "Code": "active"
+      }
+    },
+    {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/example-nlb/aaaaaaaaaaaaaaaa",
+      "DNSName": "example-nlb-1.elb.us-east-1.amazonaws.com",
+      "LoadBalancerName": "example-nlb",
+      "Scheme": "internal",
+      "Type": "network",
+      "State": {
+        "Code": "active"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "db-1",
+    "region": "us-east1",
+    "databaseVersion": "POSTGRES_15",
+    "serverCaCert": {
+      "cert": "-----BEGIN CERTIFICATE-----\nREDACTED\n-----END CERTIFICATE-----"
+    },
+    "settings": {
+      "ipConfiguration": {
+        "serverCaMode": "GOOGLE_MANAGED_CAS_CA"
+      }
+    }
+  },
+  {
+    "name": "db-2",
+    "region": "us-east1",
+    "settings": {}
+  }
+]

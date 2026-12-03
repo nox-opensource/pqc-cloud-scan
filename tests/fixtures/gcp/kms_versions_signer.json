@@ -1,0 +1,16 @@
+[
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/signer/cryptoKeyVersions/1",
+    "algorithm": "RSA_SIGN_PSS_2048_SHA256",
+    "state": "ENABLED",
+    "protectionLevel": "SOFTWARE",
+    "createTime": "2026-01-01T00:00:00Z"
+  },
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/signer/cryptoKeyVersions/2",
+    "algorithm": "RSA_SIGN_PSS_2048_SHA256",
+    "state": "DESTROYED",
+    "protectionLevel": "SOFTWARE",
+    "createTime": "2026-01-01T00:00:00Z"
+  }
+]

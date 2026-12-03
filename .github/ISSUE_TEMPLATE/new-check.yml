@@ -1,0 +1,48 @@
+name: Suggest a new check
+description: A cloud service or setting that can carry pre-quantum cryptography and isn't scanned yet.
+title: "[new check] <cloud>: <service>"
+labels: ["new-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The skill drafts these for you after a verbose scan ("Suggested new checks"). Please remove account IDs, names, IPs and anything secret from samples.
+  - type: dropdown
+    id: cloud
+    attributes:
+      label: Cloud
+      options: [AWS, Google Cloud, Azure]
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Service and resource type
+      placeholder: e.g. AWS IoT Core domain configurations
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Where the cryptography is
+      description: Keys, certificates, TLS/SSH/IKE settings or signing, and why it matters (key exchange vs signature).
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Read-only API call and fields
+      description: The CLI command (describe/list/get only) and the field paths that show the algorithm or policy.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Redacted sample output
+      render: json
+  - type: textarea
+    id: docs
+    attributes:
+      label: Official documentation
+      description: Provider docs that state the algorithms or post-quantum options. Rules can only call something hybrid, safe or unfixable with an official source.

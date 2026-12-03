@@ -1,0 +1,17 @@
+{
+  "KeyMetadata": {
+    "AWSAccountId": "111122223333",
+    "KeyId": "1111aaaa-0000-4000-8000-000000000002",
+    "Arn": "arn:aws:kms:us-east-1:111122223333:key/1111aaaa-0000-4000-8000-000000000002",
+    "CreationDate": "2026-01-01T00:00:00+00:00",
+    "Enabled": true,
+    "Description": "example description",
+    "KeyUsage": "ENCRYPT_DECRYPT",
+    "KeyState": "Enabled",
+    "Origin": "AWS_KMS",
+    "KeyManager": "CUSTOMER",
+    "CustomerMasterKeySpec": "RSA_3072",
+    "KeySpec": "RSA_3072",
+    "MultiRegion": false
+  }
+}

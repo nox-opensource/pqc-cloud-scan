@@ -1,0 +1,10 @@
+{
+  "Certificate": {
+    "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/2222bbbb-0000-4000-8000-000000000002",
+    "DomainName": "api.example.com",
+    "Status": "ISSUED",
+    "Type": "IMPORTED",
+    "KeyAlgorithm": "EC-prime256v1",
+    "InUseBy": []
+  }
+}

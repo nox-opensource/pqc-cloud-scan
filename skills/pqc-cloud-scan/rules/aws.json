@@ -1,0 +1,1112 @@
+{
+  "cloud": "aws",
+  "rules_version": "2026.12.03",
+  "algorithms": [
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^RSA_(\\d+)$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^ECC_(.+)$",
+      "family": "ECC",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^SM2$",
+      "family": "SM2",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^ML_DSA_(\\d+)$",
+      "family": "ML-DSA",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^ML_KEM_(\\d+)$",
+      "family": "ML-KEM",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^SYMMETRIC_DEFAULT$",
+      "family": "AES-256-GCM",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "AWS describes AES-256-GCM as quantum resistant; Grover's algorithm reduces effective strength to 128 bits."
+    },
+    {
+      "kind": "aws.kms.key_spec",
+      "pattern": "^HMAC_(\\d+)$",
+      "family": "HMAC",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "Symmetric MAC; the page lists the key specs. Treated as quantum safe for 256-bit and longer keys."
+    },
+    {
+      "kind": "aws.acm.key_algorithm",
+      "pattern": "^RSA[-_](\\d+)$",
+      "family": "RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.acm.key_algorithm",
+      "pattern": "^EC[-_](.+)$",
+      "family": "ECDSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.iam.server_cert",
+      "pattern": "^x509$",
+      "family": "RSA/ECDSA (key type not read)",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_server-certs.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "ListServerCertificates does not return the key type; IAM server certificates come from classical public or private CAs."
+    },
+    {
+      "kind": "aws.elb.ssl_policy",
+      "pattern": "-PQ-",
+      "family": "ECDHE+ML-KEM",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "Hybrid ML-KEM key exchange applies to TLS 1.3 only; TLS 1.2 clients use a classical group. CNSA2 policies use ML-KEM-1024."
+    },
+    {
+      "kind": "aws.elb.ssl_policy",
+      "pattern": ".",
+      "family": "ECDHE",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.clb.listener",
+      "pattern": "^classic$",
+      "family": "ECDHE/RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/migrate-classic-load-balancer.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.cloudfront.viewer",
+      "pattern": ".",
+      "family": "ECDHE+ML-KEM",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "CloudFront offers X25519MLKEM768 and SecP256r1MLKEM768 to TLS 1.3 viewers on every viewer policy."
+    },
+    {
+      "kind": "aws.cloudfront.origin",
+      "pattern": "^origin-https$",
+      "family": "",
+      "status": "unknown"
+    },
+    {
+      "kind": "aws.apigw.security_policy",
+      "pattern": "_PQ_",
+      "family": "ECDHE+ML-KEM",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.apigw.security_policy",
+      "pattern": ".",
+      "family": "ECDHE",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.apigwv2.security_policy",
+      "pattern": ".",
+      "family": "ECDHE",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.transfer.security_policy",
+      "pattern": "^TransferSecurityPolicy-(FIPS-)?2025-03$|^TransferSecurityPolicy-AS2Restricted-2025-07$",
+      "family": "ECDH+ML-KEM",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/post-quantum-security-policies.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.transfer.security_policy",
+      "pattern": "PQ-SSH",
+      "family": "ECDH+ML-KEM (deprecated experimental)",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ],
+      "note": "Deprecated experimental post-quantum policies; AWS recommends the 2025-03 policies."
+    },
+    {
+      "kind": "aws.transfer.security_policy",
+      "pattern": ".",
+      "family": "ECDH",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.transfer.host_key",
+      "pattern": "^ssh-rsa$|^rsa",
+      "family": "RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.transfer.host_key",
+      "pattern": "^ecdsa",
+      "family": "ECDSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.transfer.host_key",
+      "pattern": "^ssh-ed25519$|^ed25519",
+      "family": "Ed25519",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.vpn.ike_groups",
+      "pattern": "^default$|^dh:",
+      "family": "DH/ECDH",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "aws.ec2.key_type",
+      "pattern": "^rsa$",
+      "family": "RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.ec2.key_type",
+      "pattern": "^ed25519$",
+      "family": "Ed25519",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.rds.ca",
+      "pattern": "^rds-ca-rsa(\\d+)",
+      "family": "RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.rds.ca",
+      "pattern": "^rds-ca-ecc(\\d+)",
+      "family": "ECDSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "aws.rds.ca",
+      "pattern": "^rds-ca-(2015|2019)",
+      "family": "RSA",
+      "status": "vulnerable",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "aws-kms-signing-key",
+      "title": "KMS signing keys use RSA or ECC",
+      "resource_type": "kms_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Create a new KMS key with key spec ML_DSA_65 (or ML_DSA_87) and usage SIGN_VERIFY.",
+          "Update signers and verifiers to use the new key and the ML_DSA_SHAKE_256 signing algorithm.",
+          "Keep the old key for verifying existing signatures until they expire, then schedule it for deletion."
+        ],
+        "command": "aws kms create-key --key-spec ML_DSA_65 --key-usage SIGN_VERIFY --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          4,
+          16
+        ],
+        "per_item": [
+          1,
+          4
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Signatures made with the new key are not verifiable by systems that only know RSA or ECC."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-kms-rsa-encryption-key",
+      "title": "KMS encryption keys use RSA",
+      "resource_type": "kms_key",
+      "function": "encryption",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "data_keys",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Move to a symmetric KMS key (SYMMETRIC_DEFAULT, AES-256-GCM) and encrypt data directly or as envelope-encrypted data keys.",
+          "Re-encrypt data or data keys that were wrapped with the RSA key, then retire it."
+        ],
+        "command": "aws kms create-key --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          2,
+          8
+        ],
+        "per_item": [
+          1,
+          4
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Callers that encrypt with the RSA public key outside KMS must switch to the new key."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-kms-ecc-key-agreement",
+      "title": "KMS key-agreement keys use ECC (ECDH)",
+      "resource_type": "kms_key",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "KMS now offers ML_KEM_512/768/1024 key specs, but they use Encapsulate and Decapsulate, not DeriveSharedSecret, so this is an application change, not a key swap.",
+          "Review how the ECDH shared secret is used and whether a KEM-based design fits."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          8,
+          40
+        ],
+        "per_item": [
+          2,
+          8
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Callers of DeriveSharedSecret must change their protocol."
+      },
+      "sources": []
+    },
+    {
+      "id": "aws-acm-classical-certificate",
+      "title": "ACM certificates use RSA or ECDSA keys",
+      "resource_type": "acm_certificate",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "ACM issues and imports only RSA and ECDSA certificates today; there is no post-quantum certificate to switch to.",
+          "Keep certificates inventoried and renewed automatically. For internal PKI, AWS Private CA can issue ML-DSA certificates, but public clients will not trust them."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Nothing to change until post-quantum certificates exist."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-iam-server-certificate",
+      "title": "IAM server certificates use classical keys",
+      "resource_type": "iam_server_certificate",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "AWS recommends ACM over IAM server certificates where ACM is available; neither offers post-quantum certificates yet.",
+          "Move certificates to ACM in regions where it is supported, to get managed renewal."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_server-certs.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Nothing to change until post-quantum certificates exist."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_server-certs.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-elb-classical-kex",
+      "title": "Load balancer listeners use classical key exchange",
+      "resource_type": "elb_listener",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Switch the listener to a post-quantum policy such as ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 (or the FIPS-PQ variant if you need FIPS).",
+          "Change every secure listener on the same load balancer together: PQ policies are not compatible with non-PQ TLS policies on one load balancer.",
+          "For a Network Load Balancer, list the available names first: aws elbv2 describe-ssl-policies --load-balancer-type network."
+        ],
+        "command": "aws elbv2 modify-listener --listener-arn {native_id} --ssl-policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect with classical key exchange."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-clb-classical-kex",
+      "title": "Classic Load Balancer listeners use classical key exchange",
+      "resource_type": "clb_listener",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "no_fix_without_replacing",
+      "fix": {
+        "steps": [
+          "Classic Load Balancers have no post-quantum policy. Migrate to an Application or Network Load Balancer, then apply a PQ policy.",
+          "Use the migration wizard in the EC2 console, or create the new load balancer and shift traffic with weighted DNS."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/migrate-classic-load-balancer.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          4,
+          12
+        ],
+        "per_item": [
+          1,
+          3
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "The migration creates a new load balancer; traffic is moved with DNS."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/migrate-classic-load-balancer.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-cloudfront-origin-unknown",
+      "title": "CloudFront to origin TLS: post-quantum status not documented",
+      "resource_type": "cloudfront_distribution",
+      "function": "key_exchange",
+      "status": [
+        "unknown"
+      ],
+      "attributes": {},
+      "category": "unknown",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "AWS documents post-quantum key exchange between viewers and CloudFront, not between CloudFront and your origin.",
+          "Check the origin's own TLS policy (for example the ALB listener policy)."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.25,
+          0.5
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Review only."
+      },
+      "sources": []
+    },
+    {
+      "id": "aws-apigw-edge-unconfirmed",
+      "title": "Edge-optimized API Gateway endpoint: no post-quantum policy listed",
+      "resource_type": "apigw_domain",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {
+        "endpoint_type": "EDGE"
+      },
+      "category": "key_exchange",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "The documented edge-optimized security policies do not include a PQ policy. Consider a Regional endpoint with a PQ policy."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          2,
+          6
+        ],
+        "per_item": [
+          1,
+          2
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Moving endpoint type changes DNS targets."
+      },
+      "sources": []
+    },
+    {
+      "id": "aws-apigw-edge-api-unconfirmed",
+      "title": "Edge-optimized REST API: no post-quantum policy listed",
+      "resource_type": "apigw_rest_api",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {
+        "endpoint_type": "EDGE"
+      },
+      "category": "key_exchange",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "The documented edge-optimized security policies do not include a PQ policy. Consider a Regional endpoint with a PQ policy."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          2,
+          6
+        ],
+        "per_item": [
+          1,
+          2
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Moving endpoint type changes DNS targets."
+      },
+      "sources": []
+    },
+    {
+      "id": "aws-apigw-domain-classical-kex",
+      "title": "API Gateway custom domain uses a classical security policy",
+      "resource_type": "apigw_domain",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Set the domain's security policy to SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09 (or SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09).",
+          "Validate clients first: the PQ policies restrict ciphers, and the change can take about 15 minutes to propagate."
+        ],
+        "command": "aws apigateway update-domain-name --domain-name {name} --patch-operations op=replace,path=/securityPolicy,value=SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09 op=replace,path=/endpointAccessMode,value=STRICT --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-update.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          1,
+          3
+        ],
+        "per_item": [
+          0.5,
+          1
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Clients that depend on ciphers the new policy drops will fail to connect."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-update.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-apigw-api-classical-kex",
+      "title": "API Gateway REST API uses a classical security policy",
+      "resource_type": "apigw_rest_api",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Set the API's security policy to SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09 and endpoint access mode STRICT, then redeploy the API.",
+          "Validate clients first: the PQ policies restrict ciphers, and the change can take about 15 minutes to propagate."
+        ],
+        "command": "aws apigateway update-rest-api --rest-api-id {native_id} --patch-operations op=replace,path=/securityPolicy,value=SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09 op=replace,path=/endpointAccessMode,value=STRICT --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-update.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          1,
+          3
+        ],
+        "per_item": [
+          0.5,
+          1
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Clients that depend on ciphers the new policy drops will fail to connect."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-update.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-apigwv2-fixed-tls",
+      "title": "API Gateway HTTP/WebSocket API is fixed at TLS 1.2 (classical)",
+      "resource_type": "apigw_v2_api",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "no_fix_without_replacing",
+      "fix": {
+        "steps": [
+          "HTTP and WebSocket APIs have only the TLS_1_2 policy. Put CloudFront in front (viewer side is already hybrid) or move to a REST API with a PQ policy."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          8,
+          24
+        ],
+        "per_item": [
+          2,
+          6
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Changing API type or adding CloudFront changes endpoints and DNS."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-apigwv2-domain-fixed-tls",
+      "title": "API Gateway v2 custom domain is fixed at TLS 1.2 (classical)",
+      "resource_type": "apigw_v2_domain",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "no_fix_without_replacing",
+      "fix": {
+        "steps": [
+          "HTTP and WebSocket custom domains have only the TLS_1_2 policy. Put CloudFront in front or move to a REST API with a PQ policy."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          8,
+          24
+        ],
+        "per_item": [
+          2,
+          6
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Changing API type or adding CloudFront changes endpoints and DNS."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-transfer-classical-kex",
+      "title": "Transfer Family SFTP server uses classical key exchange",
+      "resource_type": "transfer_server",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Switch the server to TransferSecurityPolicy-2025-03 (or TransferSecurityPolicy-FIPS-2025-03 on FIPS endpoints; a FIPS server cannot move to a non-FIPS policy).",
+          "Clients need OpenSSH 9.9 or later to negotiate ML-KEM; older clients keep using classical methods."
+        ],
+        "command": "aws transfer update-server --server-id {name} --security-policy-name TransferSecurityPolicy-2025-03 --region {region}",
+        "docs_url": "https://docs.aws.amazon.com/transfer/latest/userguide/edit-server-config.html"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect with classical key exchange."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/post-quantum-security-policies.html",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/edit-server-config.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-transfer-host-key",
+      "title": "Transfer Family host keys are RSA, ECDSA or Ed25519",
+      "resource_type": "transfer_host_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Transfer Family supports only classical SSH host key types; there is no post-quantum host key to switch to."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Nothing to change until post-quantum host keys exist."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-vpn-classical-kex",
+      "title": "Site-to-Site VPN tunnels use classical Diffie-Hellman groups",
+      "resource_type": "vpn_tunnel",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "AWS reportedly added an ML-KEM additional key exchange for Site-to-Site VPN in November 2026; official documentation was not confirmed when this rule was written.",
+          "Check the VPN user guide for the tunnel options, and confirm that your customer gateway device supports it too."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          2,
+          6
+        ],
+        "per_item": [
+          1,
+          2
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Tunnel option changes can reset the tunnel."
+      },
+      "sources": []
+    },
+    {
+      "id": "aws-ec2-keypair",
+      "title": "EC2 key pairs use RSA or Ed25519",
+      "resource_type": "ec2_key_pair",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "EC2 supports only RSA and ED25519 key pairs. There is no post-quantum key pair type.",
+          "Consider EC2 Instance Connect or Session Manager to reduce long-lived SSH keys."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Nothing to change until post-quantum key pairs exist."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "aws-rds-ca",
+      "title": "RDS CA certificates use RSA or ECDSA",
+      "resource_type": "rds_instance",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "RDS offers only RSA and ECC certificate authorities (rds-ca-rsa2048-g1, rds-ca-rsa4096-g1, rds-ca-ecc384-g1)."
+        ],
+        "command": "",
+        "docs_url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Nothing to change until post-quantum CAs exist."
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html",
+          "verified": "2026-12-03"
+        }
+      ]
+    }
+  ]
+}

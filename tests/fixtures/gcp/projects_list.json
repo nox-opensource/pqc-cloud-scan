@@ -1,0 +1,12 @@
+[
+  {
+    "projectId": "example-project",
+    "name": "Example",
+    "lifecycleState": "ACTIVE"
+  },
+  {
+    "projectId": "gone-project",
+    "name": "Gone",
+    "lifecycleState": "DELETE_REQUESTED"
+  }
+]

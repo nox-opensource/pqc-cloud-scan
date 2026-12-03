@@ -1,0 +1,9 @@
+[
+  {
+    "name": "projects/example-project/locations/global/keyRings/app-ring/cryptoKeys/pq-signer/cryptoKeyVersions/1",
+    "algorithm": "PQ_SIGN_ML_DSA_65",
+    "state": "ENABLED",
+    "protectionLevel": "SOFTWARE",
+    "createTime": "2026-01-01T00:00:00Z"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "email": "app@example-project.iam.gserviceaccount.com",
+    "uniqueId": "100000000000000000001",
+    "name": "projects/example-project/serviceAccounts/app@example-project.iam.gserviceaccount.com"
+  }
+]

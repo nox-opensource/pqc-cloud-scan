@@ -1,0 +1,17 @@
+{
+  "KeyPairs": [
+    {
+      "KeyPairId": "key-1111aaaa2222bbbb3",
+      "KeyType": "rsa",
+      "KeyName": "example-rsa",
+      "KeyFingerprint": "aa:bb:cc",
+      "CreateTime": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "KeyPairId": "key-4444cccc5555dddd6",
+      "KeyType": "ed25519",
+      "KeyName": "example-ed",
+      "KeyFingerprint": "SHA256:EXAMPLE"
+    }
+  ]
+}

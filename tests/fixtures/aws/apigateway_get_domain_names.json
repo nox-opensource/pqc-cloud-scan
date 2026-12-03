@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "domainName": "api.example.com",
+      "domainNameArn": "arn:aws:apigateway:us-east-1::/domainnames/api.example.com",
+      "regionalDomainName": "d-aaaa.execute-api.us-east-1.amazonaws.com",
+      "endpointConfiguration": {
+        "types": [
+          "REGIONAL"
+        ]
+      },
+      "securityPolicy": "TLS_1_2"
+    },
+    {
+      "domainName": "edge.example.com",
+      "domainNameArn": "arn:aws:apigateway:us-east-1::/domainnames/edge.example.com",
+      "endpointConfiguration": {
+        "types": [
+          "EDGE"
+        ]
+      },
+      "securityPolicy": "TLS_1_2"
+    }
+  ]
+}

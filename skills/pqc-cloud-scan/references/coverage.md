@@ -1,0 +1,74 @@
+# Coverage: what v0.1 checks, and what it doesn't
+
+The scanner reads cloud configuration through the AWS, gcloud and Azure CLIs. It never reads secret values or data. What it can't read is reported as "not checked" with the permission that would fix it, never as fine.
+
+Classification: **vulnerable** (RSA, elliptic-curve or classical key exchange only), **hybrid** (ML-KEM alongside a classical exchange), **safe** (post-quantum or symmetric), **unknown** (readable, but the provider doesn't document its post-quantum status). Classifying as hybrid or safe needs a verified official source; see `estimates.md`.
+
+## Checked in v0.1
+
+### AWS (one account, one profile per run)
+
+- KMS keys, including keys the identity can't describe (reported as not checked)
+- ACM certificates, with what uses them
+- IAM server certificates (public certificate only)
+- ALB and NLB listeners and their TLS policies
+- Classic Load Balancers
+- CloudFront distributions
+- API Gateway: REST APIs and custom domains, HTTP and WebSocket APIs
+- Transfer Family: security policy and host keys
+- Site-to-Site VPN tunnels
+- EC2 key pairs
+- RDS and Aurora certificate authorities
+
+### Google Cloud
+
+- Cloud KMS keys, all versions
+- Load balancer SSL policies and target proxies
+- Classic Compute SSL certificates
+- Certificate Manager
+- Cloud VPN and HA VPN
+- Service-account keys
+- SSH keys in project and instance metadata
+- Cloud SQL server CAs
+
+### Azure
+
+- Key Vault keys and certificates
+- Front Door Standard and Premium
+- Application Gateway
+- App Service (status)
+- VPN Gateway
+- VM SSH keys
+- Customer-managed keys for Storage and disks
+
+## Not checked in v0.1
+
+Coming in quick releases (design section 21):
+
+- Usage ("is it in use?") and "what depends on it" links beyond certificates
+- Clients calling AWS APIs over classical TLS (CloudTrail sample)
+- Private CA, Cognito, IAM OIDC and SAML providers, SES DKIM, DNSSEC (Route 53, Cloud DNS, Azure DNS)
+- EKS, GKE, AKS cluster certificate authorities
+- Certificate Authority Service, Workload Identity Federation
+- SQL TDE, Managed HSM keys, Entra app credentials, Front Door classic
+- The environment map, CBOM, comparison with the last run, and the exceptions file
+
+## Can't be seen through cloud APIs
+
+- TLS, SSH and VPN inside workloads (apps on VMs, containers, in-cluster ingress)
+- Source code, container images, binaries and hosts
+- Live TLS handshakes
+- Keys inside HSMs and external key managers
+- Which clients call a cloud API with which key exchange, on GCP and Azure
+- Kubernetes resources inside the cluster
+
+## Not covered by design
+
+- Applying fixes
+- Continuous monitoring or alerting
+- Government and sovereign clouds (AWS GovCloud, Azure Government, Google sovereign offerings)
+- Scanning several AWS profiles or a whole AWS Organization in one run (one profile per run today)
+
+## Other tools
+
+Other open-source tools cover parts of this: AWS's PQC readiness sample on AWS Config, QTrace, quantum-scan-cli, certagility, Krypton and CertPing. For application code, binaries and live endpoints, use a code or network scanner.

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "tcp-proxy",
+    "sslPolicy": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/plain",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/targetSslProxies/tcp-proxy"
+  }
+]

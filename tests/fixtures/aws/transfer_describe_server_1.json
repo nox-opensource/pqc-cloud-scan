@@ -1,0 +1,12 @@
+{
+  "Server": {
+    "Arn": "arn:aws:transfer:us-east-1:111122223333:server/s-1111aaaa2222bbbb3",
+    "ServerId": "s-1111aaaa2222bbbb3",
+    "Protocols": [
+      "SFTP"
+    ],
+    "SecurityPolicyName": "TransferSecurityPolicy-2024-01",
+    "HostKeyFingerprint": "SHA256:EXAMPLEFINGERPRINT",
+    "State": "ONLINE"
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "name": "projects/example-project/serviceAccounts/app@example-project.iam.gserviceaccount.com/keys/0123456789abcdef",
+    "keyAlgorithm": "KEY_ALG_RSA_2048",
+    "keyType": "USER_MANAGED",
+    "validAfterTime": "2026-01-01T00:00:00Z"
+  }
+]

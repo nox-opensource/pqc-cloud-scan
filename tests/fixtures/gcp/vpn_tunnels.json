@@ -1,0 +1,10 @@
+[
+  {
+    "name": "tun-1",
+    "ikeVersion": 2,
+    "region": "https://www.googleapis.com/compute/v1/projects/example-project/regions/europe-west1",
+    "status": "ESTABLISHED",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/regions/europe-west1/vpnTunnels/tun-1",
+    "sharedSecret": "*****"
+  }
+]

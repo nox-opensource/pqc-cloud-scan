@@ -1,0 +1,11 @@
+{
+  "Listeners": [
+    {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/example-nlb/aaaaaaaaaaaaaaaa/3333",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/example-nlb/aaaaaaaaaaaaaaaa",
+      "Port": 443,
+      "Protocol": "TLS",
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "vm-1",
+    "zone": "https://www.googleapis.com/compute/v1/projects/example-project/zones/us-east1-b",
+    "metadata": {
+      "items": [
+        {
+          "key": "ssh-keys",
+          "value": "carol:ecdsa-sha2-nistp256 AAAAE2VjZHNhEXAMPLE carol@example.com"
+        },
+        {
+          "key": "startup-script",
+          "value": "export DB_PASSWORD=hunter2"
+        },
+        {
+          "key": "user-data",
+          "value": "secret"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vm-2",
+    "zone": "https://www.googleapis.com/compute/v1/projects/example-project/zones/us-east1-b"
+  }
+]

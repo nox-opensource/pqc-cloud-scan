@@ -1,0 +1,627 @@
+{
+  "cloud": "gcp",
+  "rules_version": "2026.12.03",
+  "algorithms": [
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^RSA_SIGN_(?:PSS|PKCS1|RAW_PKCS1)_(\\d+)",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^RSA_DECRYPT_OAEP_(\\d+)",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^EC_SIGN_",
+      "family": "ECDSA/EdDSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^PQ_SIGN_ML_DSA_",
+      "family": "ML-DSA",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^PQ_SIGN_(?:HASH_)?SLH_DSA_",
+      "family": "SLH-DSA",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^ML_KEM_",
+      "family": "ML-KEM",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^KEM_XWING$",
+      "family": "X-Wing (X25519+ML-KEM-768)",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^GOOGLE_SYMMETRIC_ENCRYPTION$",
+      "family": "AES-256",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^AES_(\\d+)_",
+      "family": "AES",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.kms.algorithm",
+      "pattern": "^HMAC_",
+      "family": "HMAC",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.lb.pq_kex",
+      "pattern": "^DEFAULT$",
+      "family": "X25519MLKEM768 (hybrid)",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "gcp.lb.pq_kex",
+      "pattern": "^DEFERRED$",
+      "family": "classical ECDHE (post-quantum deferred)",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.compute.ssl_cert",
+      "pattern": "^x509$",
+      "family": "X.509 (classical)",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.certmanager.cert",
+      "pattern": "^x509$",
+      "family": "X.509 (classical)",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.vpn.ike",
+      "pattern": "^ikev[12]$",
+      "family": "IKE (classical DH)",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.iam.key_algorithm",
+      "pattern": "^KEY_ALG_RSA_(\\d+)$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.ssh.key_type",
+      "pattern": "^ssh-rsa$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.ssh.key_type",
+      "pattern": "^ecdsa-sha2-",
+      "family": "ECDSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.ssh.key_type",
+      "pattern": "^ssh-ed25519$",
+      "family": "Ed25519",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.ssh.key_type",
+      "pattern": "^sk-",
+      "family": "FIDO ECDSA/Ed25519",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "gcp.sql.server_ca",
+      "pattern": "^(?:GOOGLE_MANAGED_INTERNAL_CA|GOOGLE_MANAGED_CAS_CA|CUSTOMER_MANAGED_CAS_CA)$",
+      "family": "RSA/ECDSA CA (classical)",
+      "status": "vulnerable"
+    }
+  ],
+  "rules": [
+    {
+      "id": "gcp-kms-signing-classical",
+      "title": "Cloud KMS signing keys use RSA or elliptic curves",
+      "resource_type": "kms_key_version",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "A key's algorithm is fixed by its version template, so create a NEW signing key with ML-DSA-65 next to {attr:key} (key ring {attr:key_ring}, location {attr:location}): gcloud kms keys create {attr:key}-mldsa --keyring {attr:key_ring} --location {attr:location} --purpose asymmetric-signing --default-algorithm pq-sign-ml-dsa-65.",
+          "Publish the new public key (gcloud kms keys versions get-public-key) and update every verifier to accept ML-DSA-65 signatures as well as the old algorithm.",
+          "Switch signers to the new key, wait until nothing needs signatures from the old key, then disable and schedule destruction of the old key versions."
+        ],
+        "command": "gcloud kms keys create {attr:key}-mldsa --keyring {attr:key_ring} --location {attr:location} --purpose asymmetric-signing --default-algorithm pq-sign-ml-dsa-65 --project {scope}",
+        "docs_url": "https://docs.cloud.google.com/kms/docs/algorithms"
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          2,
+          4
+        ],
+        "per_item": [
+          0.5,
+          1
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Verifiers that only know RSA or ECDSA reject ML-DSA signatures, so verifiers must change before signers switch."
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/kms/docs/algorithms",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-lb-pq-deferred-https-global",
+      "title": "HTTPS load balancer defers post-quantum key exchange",
+      "resource_type": "lb_target_proxy",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {
+        "proxy_kind": "https",
+        "location": "global"
+      },
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Find the SSL policy attached to {name}: gcloud compute target-https-proxies describe {name} --project {scope}.",
+          "Set the policy's post-quantum key exchange to DEFAULT: gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT (add --region {region} for a regional policy; the flag is listed by gcloud compute ssl-policies update --help). DEFERRED is only honoured until October 2027.",
+          "Clients that do not offer X25519MLKEM768 still connect with classical key exchange."
+        ],
+        "command": "gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT --project {scope}",
+        "docs_url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect with classical key exchange."
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-lb-pq-deferred-https-regional",
+      "title": "Regional HTTPS load balancer defers post-quantum key exchange",
+      "resource_type": "lb_target_proxy",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {
+        "proxy_kind": "https",
+        "location": "regional"
+      },
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Find the SSL policy attached to {name}: gcloud compute target-https-proxies describe {name} --project {scope}.",
+          "Set the policy's post-quantum key exchange to DEFAULT: gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT (add --region {region} for a regional policy; the flag is listed by gcloud compute ssl-policies update --help). DEFERRED is only honoured until October 2027.",
+          "Clients that do not offer X25519MLKEM768 still connect with classical key exchange."
+        ],
+        "command": "gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT --region {region} --project {scope}",
+        "docs_url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect with classical key exchange."
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-lb-pq-deferred-ssl",
+      "title": "SSL proxy load balancer defers post-quantum key exchange",
+      "resource_type": "lb_target_proxy",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {
+        "proxy_kind": "ssl"
+      },
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Find the SSL policy attached to {name}: gcloud compute target-ssl-proxies describe {name} --project {scope}.",
+          "Set the policy's post-quantum key exchange to DEFAULT: gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT (add --region {region} for a regional policy; the flag is listed by gcloud compute ssl-policies update --help). DEFERRED is only honoured until October 2027.",
+          "The post-quantum-tls page says you can attach a new SSL policy to a TargetHttpsProxy or TargetSslProxy, or modify an attached one, and lists global external proxy Network Load Balancers.",
+          "Clients that do not offer X25519MLKEM768 still connect with classical key exchange."
+        ],
+        "command": "gcloud compute ssl-policies update {attr:ssl_policy} --post-quantum-key-exchange DEFAULT --project {scope}",
+        "docs_url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect with classical key exchange."
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-compute-ssl-cert-classical",
+      "title": "Compute SSL certificate: Google documents only RSA and ECDSA key types",
+      "resource_type": "compute_ssl_certificate",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Google documents only RSA and ECDSA key types for Compute SSL certificates, so no post-quantum option is offered. Keep certificates short-lived and re-check the docs for new key types."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-certmanager-classical",
+      "title": "Certificate Manager certificate uses classical signatures",
+      "resource_type": "certmanager_certificate",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "No post-quantum public certificates exist yet. Keep certificates short-lived and track Google's certificate roadmap."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/certificate-manager/docs/overview"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": []
+    },
+    {
+      "id": "gcp-vpn-classical-ike",
+      "title": "Cloud VPN tunnel uses classical IKE key exchange",
+      "resource_type": "vpn_tunnel",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Google has no post-quantum option for Cloud VPN yet (target 2026/2027). Prefer IKEv2 and track the roadmap."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/supported-ike-ciphers"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": [
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-sa-key-classical",
+      "title": "User-managed service-account key uses RSA",
+      "resource_type": "sa_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "No post-quantum service-account key type exists yet (only RSA-1024 and RSA-2048).",
+          "Mitigation: delete user-managed keys (gcloud iam service-accounts keys delete KEY_ID --iam-account SA_EMAIL) and use Workload Identity Federation or attached service accounts instead."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts.keys"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts.keys",
+          "verified": "2026-12-03"
+        },
+        {
+          "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gcp-ssh-key-classical",
+      "title": "SSH key in instance or project metadata is classical",
+      "resource_type": "ssh_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "No post-quantum SSH key type is supported in metadata yet.",
+          "Mitigation: use OS Login and remove keys from metadata where possible."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/compute/docs/connect/add-ssh-keys"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": []
+    },
+    {
+      "id": "gcp-cloudsql-server-ca-classical",
+      "title": "Cloud SQL server CA is documented as RSA-2048 or ECDSA-384",
+      "resource_type": "cloudsql_instance",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Cloud SQL server CAs are documented as RSA-2048 (per-instance CA) or ECDSA-384 (shared and customer-managed CA); no post-quantum option is documented. Re-check the Cloud SQL docs for new CA types."
+        ],
+        "command": "",
+        "docs_url": "https://docs.cloud.google.com/sql/docs/mysql/authorize-ssl"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "",
+        "reason": ""
+      },
+      "sources": [
+        {
+          "url": "https://docs.cloud.google.com/sql/docs/mysql/authorize-ssl",
+          "verified": "2026-12-03"
+        }
+      ]
+    }
+  ]
+}

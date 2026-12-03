@@ -1,0 +1,13 @@
+{
+  "id": "https://vault-a.vault.azure.net/certificates/ec-cert/0456",
+  "cer": "CERT-BODY-SENTINEL",
+  "policy": {
+    "keyProperties": {
+      "curve": "P-256",
+      "exportable": false,
+      "keySize": null,
+      "keyType": "EC",
+      "reuseKey": true
+    }
+  }
+}

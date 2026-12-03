@@ -1,0 +1,12 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/afdEndpoints/ep1",
+      "name": "ep1",
+      "properties": {
+        "hostName": "ep1-example.z01.azurefd.net",
+        "enabledState": "Enabled"
+      }
+    }
+  ]
+}

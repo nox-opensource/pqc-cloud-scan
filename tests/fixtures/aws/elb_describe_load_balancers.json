@@ -1,0 +1,32 @@
+{
+  "LoadBalancerDescriptions": [
+    {
+      "LoadBalancerName": "example-clb",
+      "DNSName": "example-clb-1.us-east-1.elb.amazonaws.com",
+      "Scheme": "internet-facing",
+      "ListenerDescriptions": [
+        {
+          "Listener": {
+            "Protocol": "HTTPS",
+            "LoadBalancerPort": 443,
+            "InstanceProtocol": "HTTP",
+            "InstancePort": 80,
+            "SSLCertificateId": "arn:aws:acm:us-east-1:111122223333:certificate/2222bbbb-0000-4000-8000-000000000001"
+          },
+          "PolicyNames": [
+            "ELBSecurityPolicy-2016-08"
+          ]
+        },
+        {
+          "Listener": {
+            "Protocol": "HTTP",
+            "LoadBalancerPort": 80,
+            "InstanceProtocol": "HTTP",
+            "InstancePort": 80
+          },
+          "PolicyNames": []
+        }
+      ]
+    }
+  ]
+}

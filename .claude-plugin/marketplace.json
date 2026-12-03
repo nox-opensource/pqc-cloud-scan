@@ -1,0 +1,13 @@
+{
+  "name": "nox-opensource",
+  "owner": {
+    "name": "Nox Security"
+  },
+  "plugins": [
+    {
+      "name": "pqc-cloud-scan",
+      "source": "./",
+      "description": "Read-only scan of AWS, Google Cloud and Azure for pre-quantum cryptography, with fixes, difficulty, time and outage risk."
+    }
+  ]
+}

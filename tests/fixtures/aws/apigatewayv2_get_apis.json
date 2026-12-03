@@ -1,0 +1,11 @@
+{
+  "Items": [
+    {
+      "ApiId": "v2api12345",
+      "Name": "example-http",
+      "ProtocolType": "HTTP",
+      "ApiEndpoint": "https://v2api12345.execute-api.us-east-1.amazonaws.com",
+      "CreatedDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

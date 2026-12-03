@@ -1,0 +1,20 @@
+{
+  "id": "https://vault-a.vault.azure.net/certificates/web-cert/0123",
+  "cer": "CERT-BODY-SENTINEL",
+  "sid": "https://vault-a.vault.azure.net/secrets/web-cert/0123",
+  "policy": {
+    "keyProperties": {
+      "curve": null,
+      "exportable": true,
+      "keySize": 2048,
+      "keyType": "RSA",
+      "reuseKey": true
+    },
+    "issuerParameters": {
+      "name": "Self"
+    },
+    "x509CertificateProperties": {
+      "subject": "CN=www.example.com"
+    }
+  }
+}

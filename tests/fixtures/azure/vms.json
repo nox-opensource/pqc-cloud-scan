@@ -1,0 +1,30 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/vm-linux",
+    "name": "vm-linux",
+    "location": "westeurope",
+    "osProfile": {
+      "adminUsername": "azureuser",
+      "customData": "CUSTOMDATA-SENTINEL",
+      "linuxConfiguration": {
+        "disablePasswordAuthentication": true,
+        "ssh": {
+          "publicKeys": [
+            {
+              "path": "/home/azureuser/.ssh/authorized_keys",
+              "keyData": "ssh-rsa AAAAB3NzaC1yc2EKEYMATERIAL-SENTINEL azureuser@example"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/vm-linux-win",
+    "name": "vm-win",
+    "location": "westeurope",
+    "osProfile": {
+      "windowsConfiguration": {}
+    }
+  }
+]

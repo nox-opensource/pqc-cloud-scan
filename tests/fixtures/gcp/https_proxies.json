@@ -1,0 +1,31 @@
+[
+  {
+    "name": "web-proxy",
+    "sslPolicy": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/modern-deferred",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/targetHttpsProxies/web-proxy",
+    "urlMap": "https://www.googleapis.com/compute/v1/projects/example-project/global/urlMaps/um",
+    "sslCertificates": [
+      "https://www.googleapis.com/compute/v1/projects/example-project/global/sslCertificates/web-cert"
+    ]
+  },
+  {
+    "name": "api-proxy",
+    "sslPolicy": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslPolicies/modern-default",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/targetHttpsProxies/api-proxy"
+  },
+  {
+    "name": "bare-proxy",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/targetHttpsProxies/bare-proxy"
+  },
+  {
+    "name": "reg-proxy",
+    "sslPolicy": "https://www.googleapis.com/compute/v1/projects/example-project/regions/us-east1/sslPolicies/reg-deferred",
+    "region": "https://www.googleapis.com/compute/v1/projects/example-project/regions/us-east1",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/regions/us-east1/targetHttpsProxies/reg-proxy"
+  },
+  {
+    "name": "foreign-proxy",
+    "sslPolicy": "https://www.googleapis.com/compute/v1/projects/other-project/global/sslPolicies/central",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/targetHttpsProxies/foreign-proxy"
+  }
+]

@@ -1,0 +1,519 @@
+{
+  "cloud": "azure",
+  "rules_version": "2026.12.03",
+  "algorithms": [
+    {
+      "kind": "azure.keyvault.kty",
+      "pattern": "(?i)^RSA(?:-HSM)?-(\\d+)$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.keyvault.kty",
+      "pattern": "(?i)^EC(?:-HSM)?-(P-\\d+K?)$",
+      "family": "ECC",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.keyvault.kty",
+      "pattern": "(?i)^oct(?:-HSM)?-(256)$",
+      "family": "AES-256",
+      "status": "safe",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "azure.keyvault.cert_kty",
+      "pattern": "(?i)^RSA(?:-HSM)?-(\\d+)$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.keyvault.cert_kty",
+      "pattern": "(?i)^EC(?:-HSM)?-(P-\\d+K?)$",
+      "family": "ECC",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.afd.kex_policy",
+      "pattern": "(?i)^(?:Standard|Enhanced)$",
+      "family": "ECDHE+ML-KEM (hybrid)",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "azure.afd.kex_policy",
+      "pattern": "(?i)^Custom:.*MLKEM",
+      "family": "ECDHE+ML-KEM (hybrid)",
+      "status": "hybrid",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "kind": "azure.afd.kex_policy",
+      "pattern": "(?i)^Custom:",
+      "family": "ECDHE",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.appgw.ssl_policy",
+      "pattern": "(?i)^(?:AppGwSslPolicy\\d+S?|Predefined|Custom|CustomV2|default)$",
+      "family": "ECDHE",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.appservice.inbound",
+      "pattern": "^platform$",
+      "family": "provider-managed",
+      "status": "unknown"
+    },
+    {
+      "kind": "azure.vpn.dh",
+      "pattern": "(?i)^(?:default|DHGroup\\d+|ECP\\d+)$",
+      "family": "Diffie-Hellman",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.ssh.key_type",
+      "pattern": "^ssh-rsa$",
+      "family": "RSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.ssh.key_type",
+      "pattern": "^ssh-ed25519$",
+      "family": "Ed25519",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.ssh.key_type",
+      "pattern": "^ecdsa-sha2-nistp(\\d+)$",
+      "family": "ECDSA",
+      "status": "vulnerable"
+    },
+    {
+      "kind": "azure.cmk.wrap",
+      "pattern": "^RSA$",
+      "family": "RSA",
+      "status": "vulnerable"
+    }
+  ],
+  "rules": [
+    {
+      "id": "azure-kv-key-encryption",
+      "title": "Key Vault key used for encryption or wrapping is RSA/EC",
+      "resource_type": "keyvault_key",
+      "function": "encryption",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "data_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Key Vault supports only RSA, EC and (symmetric) oct-HSM key types; there is no post-quantum key type to move to yet.",
+          "Plan now: list which services wrap data keys with this key ({native_id}) and where you can use 256-bit oct-HSM (AES) keys instead.",
+          "Re-check Microsoft Learn 'About keys' for new key types before each rotation."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No post-quantum key type exists in Azure Key Vault yet, so nothing changes today."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-kv-key-signature",
+      "title": "Key Vault signing key is RSA/EC",
+      "resource_type": "keyvault_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Key Vault has no post-quantum signature key type yet.",
+          "Inventory what verifies signatures made with {native_id} so a later move to a new key type is a planned change."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No post-quantum key type exists in Azure Key Vault yet, so nothing changes today."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-kv-cert",
+      "title": "Key Vault certificate uses an RSA or EC key",
+      "resource_type": "keyvault_certificate",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "certificates",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Certificate keys in Key Vault can only be RSA or EC today; there is no post-quantum certificate key type.",
+          "Track expiry and the issuer's post-quantum plans; renew with the largest supported key until a new type exists."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No post-quantum key type exists in Azure Key Vault yet, so nothing changes today."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-afd-custom-kex",
+      "title": "Front Door custom domain uses a key exchange policy without ML-KEM",
+      "resource_type": "afd_domain",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "fix_available",
+      "fix": {
+        "steps": [
+          "Open the Front Door profile, then Domains, then {name}, and set the TLS key exchange policy to Standard (it includes X25519MLKEM768 and SecP256r1MLKEM768).",
+          "Or keep Custom and add at least one ML-KEM group (X25519MLKEM768, SecP256r1MLKEM768 or SecP384r1MLKEM1024) plus a classical group for TLS 1.2 clients.",
+          "Hybrid groups need TLS 1.3 and a compatible client; test representative clients first."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy"
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0.5,
+          1
+        ],
+        "per_item": [
+          0.25,
+          0.5
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Clients without ML-KEM still connect using a classical group in the policy."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-appgw-classical-kex",
+      "title": "Application Gateway listener has no post-quantum TLS policy",
+      "resource_type": "appgw_listener",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "None of the Application Gateway predefined or custom TLS policies offers hybrid post-quantum key exchange.",
+          "Workaround: put Azure Front Door Standard/Premium in front of the gateway and use its Standard key exchange policy (client to Front Door is then hybrid; Front Door to the gateway stays classical).",
+          "Restrict the gateway to Front Door traffic."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/application-gateway/application-gateway-ssl-policy-overview"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Adding Front Door changes DNS and the public entry point."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/application-gateway/application-gateway-ssl-policy-overview",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-app-service-provider-managed",
+      "title": "App Service inbound TLS is provider-managed",
+      "resource_type": "app_service",
+      "function": "key_exchange",
+      "status": [
+        "unknown"
+      ],
+      "attributes": {},
+      "category": "unknown",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "Inbound key exchange for App Service and Functions is chosen by the platform; there is no customer setting for post-quantum groups.",
+          "Make sure minTlsVersion is 1.2 or higher on {name}, and consider Front Door in front if you need a policy you control."
+        ],
+        "command": "",
+        "docs_url": ""
+      },
+      "difficulty": "Easy",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "Provider-managed; no change on your side."
+      },
+      "sources": []
+    },
+    {
+      "id": "azure-vpn-classical-dh",
+      "title": "VPN connection uses classical Diffie-Hellman for IKE",
+      "resource_type": "vpn_connection",
+      "function": "key_exchange",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "key_exchange",
+      "fix_status": "unconfirmed",
+      "fix": {
+        "steps": [
+          "IKE on VPN Gateway uses classical Diffie-Hellman groups; check Microsoft's VPN Gateway documentation for any post-quantum or pre-shared-key option before changing anything.",
+          "Until then, prefer the strongest supported DH/PFS group and keep session lifetimes short."
+        ],
+        "command": "",
+        "docs_url": ""
+      },
+      "difficulty": "Medium",
+      "time_hours": {
+        "base": [
+          1,
+          2
+        ],
+        "per_item": [
+          0.5,
+          1
+        ]
+      },
+      "outage": {
+        "level": "Medium",
+        "reason": "Changing IPsec policy resets the tunnel while both sides renegotiate."
+      },
+      "sources": []
+    },
+    {
+      "id": "azure-ssh-key",
+      "title": "SSH key uses a quantum-vulnerable signature type",
+      "resource_type": "ssh_key",
+      "function": "signature",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "signing_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Azure supports only RSA (2048 bits or more) and Ed25519 SSH keys on Linux VMs; both are quantum-vulnerable and there is no post-quantum type to switch to.",
+          "Reduce exposure meanwhile: use Azure Bastion or just-in-time access instead of public SSH, and rotate keys regularly."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/virtual-machines/linux/create-ssh-keys-detailed"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No change possible yet."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/virtual-machines/linux/create-ssh-keys-detailed",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-cmk-rsa-wrap-storage",
+      "title": "Storage account data key is wrapped with an RSA customer-managed key",
+      "resource_type": "storage_account",
+      "function": "encryption",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "data_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Azure Storage accepts only RSA or RSA-HSM customer-managed keys (2048, 3072 or 4096 bits), so the account key wrap cannot be post-quantum yet.",
+          "Practical risk is low: the wrapped key never leaves Azure. Alternative: switch to Microsoft-managed keys, which gives up your control of the key."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No change possible yet."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview",
+          "verified": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "azure-cmk-rsa-wrap-disk",
+      "title": "Disk encryption set data key is wrapped with an RSA customer-managed key",
+      "resource_type": "disk_encryption_set",
+      "function": "encryption",
+      "status": [
+        "vulnerable"
+      ],
+      "attributes": {},
+      "category": "data_keys",
+      "fix_status": "no_fix_yet",
+      "fix": {
+        "steps": [
+          "Managed disks accept only software or HSM RSA keys (2048, 3072 or 4096 bits) for disk encryption sets, so the wrap cannot be post-quantum yet.",
+          "Practical risk is low: the wrapped key never leaves Azure."
+        ],
+        "command": "",
+        "docs_url": "https://learn.microsoft.com/azure/virtual-machines/disk-encryption"
+      },
+      "difficulty": "Hard",
+      "time_hours": {
+        "base": [
+          0,
+          0
+        ],
+        "per_item": [
+          0,
+          0
+        ]
+      },
+      "outage": {
+        "level": "Low",
+        "reason": "No change possible yet."
+      },
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/azure/virtual-machines/disk-encryption",
+          "verified": "2026-12-03"
+        }
+      ]
+    }
+  ]
+}

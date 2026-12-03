@@ -1,0 +1,10 @@
+{
+  "bindings": [
+    {
+      "role": "roles/owner",
+      "members": [
+        "user:scanner@example.com"
+      ]
+    }
+  ]
+}

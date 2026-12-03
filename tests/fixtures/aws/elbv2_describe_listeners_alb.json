@@ -1,0 +1,17 @@
+{
+  "Listeners": [
+    {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/example-alb/aaaaaaaaaaaaaaaa/1111",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/example-alb/aaaaaaaaaaaaaaaa",
+      "Port": 443,
+      "Protocol": "HTTPS",
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06"
+    },
+    {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/example-alb/aaaaaaaaaaaaaaaa/2222",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/example-alb/aaaaaaaaaaaaaaaa",
+      "Port": 80,
+      "Protocol": "HTTP"
+    }
+  ]
+}

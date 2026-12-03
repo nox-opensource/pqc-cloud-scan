@@ -1,0 +1,22 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example",
+      "name": "afd-example",
+      "location": "Global",
+      "sku": {
+        "name": "Premium_AzureFrontDoor"
+      },
+      "kind": "frontdoor"
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/cdn-classic",
+      "name": "cdn-classic",
+      "location": "Global",
+      "sku": {
+        "name": "Standard_Microsoft"
+      },
+      "kind": "cdn"
+    }
+  ]
+}

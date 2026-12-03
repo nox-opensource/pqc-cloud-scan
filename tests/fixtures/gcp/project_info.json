@@ -1,0 +1,19 @@
+{
+  "name": "example-project",
+  "commonInstanceMetadata": {
+    "items": [
+      {
+        "key": "ssh-keys",
+        "value": "alice:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ alice@example.com\nbob:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLE bob@example.com\n"
+      },
+      {
+        "key": "enable-oslogin",
+        "value": "FALSE"
+      },
+      {
+        "key": "startup-script",
+        "value": "#!/bin/bash\necho SECRET_TOKEN=abc123"
+      }
+    ]
+  }
+}

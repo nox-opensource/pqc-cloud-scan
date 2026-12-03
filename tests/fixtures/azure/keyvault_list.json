@@ -1,0 +1,20 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a",
+    "location": "westeurope",
+    "name": "vault-a",
+    "resourceGroup": "rg-example",
+    "tags": {
+      "owner": "TAGVALUE-SENTINEL"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-b",
+    "location": "westeurope",
+    "name": "vault-b",
+    "resourceGroup": "rg-example",
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  }
+]

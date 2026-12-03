@@ -1,0 +1,19 @@
+[
+  {
+    "name": "web-cert",
+    "type": "MANAGED",
+    "managed": {
+      "domains": [
+        "example.com"
+      ],
+      "status": "ACTIVE"
+    },
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslCertificates/web-cert"
+  },
+  {
+    "name": "self-cert",
+    "type": "SELF_MANAGED",
+    "certificate": "-----BEGIN CERTIFICATE-----\nREDACTED\n-----END CERTIFICATE-----\n",
+    "selfLink": "https://www.googleapis.com/compute/v1/projects/example-project/global/sslCertificates/self-cert"
+  }
+]

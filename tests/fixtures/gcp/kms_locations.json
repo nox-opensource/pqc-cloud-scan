@@ -1,0 +1,10 @@
+[
+  {
+    "locationId": "global",
+    "name": "projects/example-project/locations/global"
+  },
+  {
+    "locationId": "us-east1",
+    "name": "projects/example-project/locations/us-east1"
+  }
+]

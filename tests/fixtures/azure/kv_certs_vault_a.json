@@ -1,0 +1,18 @@
+[
+  {
+    "id": "https://vault-a.vault.azure.net/certificates/web-cert",
+    "name": "web-cert",
+    "attributes": {
+      "enabled": true
+    },
+    "x5t": "abc"
+  },
+  {
+    "id": "https://vault-a.vault.azure.net/certificates/ec-cert",
+    "name": "ec-cert",
+    "attributes": {
+      "enabled": true
+    },
+    "x5t": "def"
+  }
+]

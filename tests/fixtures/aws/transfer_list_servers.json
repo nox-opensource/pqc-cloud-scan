@@ -1,0 +1,18 @@
+{
+  "Servers": [
+    {
+      "Arn": "arn:aws:transfer:us-east-1:111122223333:server/s-1111aaaa2222bbbb3",
+      "Domain": "S3",
+      "EndpointType": "PUBLIC",
+      "ServerId": "s-1111aaaa2222bbbb3",
+      "State": "ONLINE"
+    },
+    {
+      "Arn": "arn:aws:transfer:us-east-1:111122223333:server/s-4444cccc5555dddd6",
+      "Domain": "S3",
+      "EndpointType": "PUBLIC",
+      "ServerId": "s-4444cccc5555dddd6",
+      "State": "ONLINE"
+    }
+  ]
+}

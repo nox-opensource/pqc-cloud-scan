@@ -1,0 +1,8 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/sshPublicKeys/key-ed",
+    "name": "key-ed",
+    "location": "westeurope",
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5KEYMATERIAL-SENTINEL\n"
+  }
+]

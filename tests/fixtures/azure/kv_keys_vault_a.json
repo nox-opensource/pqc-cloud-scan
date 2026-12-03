@@ -1,0 +1,72 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a/keys/rsa-sign",
+      "name": "rsa-sign",
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "properties": {
+        "attributes": {
+          "enabled": true
+        },
+        "keyUri": "https://vault-a.vault.azure.net/keys/rsa-sign",
+        "keyUriWithVersion": "https://vault-a.vault.azure.net/keys/rsa-sign/0123",
+        "kty": "RSA",
+        "keySize": 2048,
+        "keyOps": [
+          "sign",
+          "verify"
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a/keys/ec-wrap",
+      "name": "ec-wrap",
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "properties": {
+        "attributes": {
+          "enabled": true
+        },
+        "keyUri": "https://vault-a.vault.azure.net/keys/ec-wrap",
+        "keyUriWithVersion": "https://vault-a.vault.azure.net/keys/ec-wrap/0123",
+        "kty": "EC",
+        "curveName": "P-256",
+        "keyOps": [
+          "wrapKey",
+          "unwrapKey"
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a/keys/aes-key",
+      "name": "aes-key",
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "properties": {
+        "attributes": {
+          "enabled": true
+        },
+        "keyUri": "https://vault-a.vault.azure.net/keys/aes-key",
+        "keyUriWithVersion": "https://vault-a.vault.azure.net/keys/aes-key/0123",
+        "kty": "oct-HSM",
+        "keySize": 256,
+        "keyOps": [
+          "encrypt",
+          "decrypt"
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a/keys/rsa-noops",
+      "name": "rsa-noops",
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "properties": {
+        "attributes": {
+          "enabled": true
+        },
+        "keyUri": "https://vault-a.vault.azure.net/keys/rsa-noops",
+        "keyUriWithVersion": "https://vault-a.vault.azure.net/keys/rsa-noops/0123",
+        "kty": "RSA-HSM",
+        "keySize": 3072
+      }
+    }
+  ]
+}

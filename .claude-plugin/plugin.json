@@ -1,0 +1,21 @@
+{
+  "name": "pqc-cloud-scan",
+  "version": "0.1.0",
+  "description": "Scan AWS, Google Cloud and Azure with read-only access for pre-quantum cryptography (RSA, ECC, classical TLS/IKE/SSH key exchange) and get fixes with difficulty, time and outage risk.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Nox Security"
+  },
+  "homepage": "https://github.com/nox-opensource/pqc-cloud-scan",
+  "repository": "https://github.com/nox-opensource/pqc-cloud-scan",
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "cryptography",
+    "aws",
+    "gcp",
+    "azure",
+    "security",
+    "cnsa-2.0"
+  ]
+}

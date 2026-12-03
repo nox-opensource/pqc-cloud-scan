@@ -1,0 +1,17 @@
+[
+  {
+    "name": "projects/example-project/locations/global/certificates/cm-managed",
+    "managed": {
+      "domains": [
+        "example.com"
+      ],
+      "state": "ACTIVE"
+    }
+  },
+  {
+    "name": "projects/example-project/locations/global/certificates/cm-self",
+    "selfManaged": {
+      "pemCertificate": "-----BEGIN CERTIFICATE-----\nREDACTED\n-----END CERTIFICATE-----\n"
+    }
+  }
+]

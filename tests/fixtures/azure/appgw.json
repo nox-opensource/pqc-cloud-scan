@@ -1,0 +1,42 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/agw-example",
+    "name": "agw-example",
+    "location": "westeurope",
+    "sku": {
+      "name": "WAF_v2",
+      "tier": "WAF_v2"
+    },
+    "sslPolicy": {
+      "policyType": "Predefined",
+      "policyName": "AppGwSslPolicy20220101"
+    },
+    "httpListeners": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/agw-example/httpListeners/https-1",
+        "name": "https-1",
+        "protocol": "Https"
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/agw-example/httpListeners/http-1",
+        "name": "http-1",
+        "protocol": "Http"
+      }
+    ]
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/agw-example2",
+    "name": "agw-default",
+    "location": "westeurope",
+    "sku": {
+      "name": "Standard_v2"
+    },
+    "httpListeners": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/agw-example2/httpListeners/h",
+        "name": "h",
+        "protocol": "Https"
+      }
+    ]
+  }
+]

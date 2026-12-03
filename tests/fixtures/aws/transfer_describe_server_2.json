@@ -1,0 +1,11 @@
+{
+  "Server": {
+    "Arn": "arn:aws:transfer:us-east-1:111122223333:server/s-4444cccc5555dddd6",
+    "ServerId": "s-4444cccc5555dddd6",
+    "Protocols": [
+      "FTPS"
+    ],
+    "SecurityPolicyName": "TransferSecurityPolicy-2024-01",
+    "State": "ONLINE"
+  }
+}

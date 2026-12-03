@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/nox-opensource/pqc-cloud-scan/security/advisories/new
+    about: Privately report a way to make the skill write, read secrets, or bypass the read-only guard.

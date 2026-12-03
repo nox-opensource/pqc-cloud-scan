@@ -1,0 +1,73 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/customDomains/std",
+      "name": "std",
+      "properties": {
+        "hostName": "www.example.com",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "minimumTlsVersion": "TLS12"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/customDomains/enh",
+      "name": "enh",
+      "properties": {
+        "hostName": "enh.example.com",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "minimumTlsVersion": "TLS12",
+          "serverTlsGroupPolicy": "Enhanced"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/customDomains/cust-classic",
+      "name": "cust-classic",
+      "properties": {
+        "hostName": "old.example.com",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "minimumTlsVersion": "TLS12",
+          "serverTlsGroupPolicy": "Custom",
+          "serverTlsGroups": [
+            "prime256v1",
+            "secp384r1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/customDomains/cust-pq",
+      "name": "cust-pq",
+      "properties": {
+        "hostName": "pq.example.com",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "minimumTlsVersion": "TLS12",
+          "serverTlsGroupPolicy": "Custom",
+          "serverTlsGroups": [
+            "X25519MLKEM768",
+            "prime256v1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Cdn/profiles/afd-example/customDomains/weird",
+      "name": "weird",
+      "properties": {
+        "hostName": "weird.example.com",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "minimumTlsVersion": "TLS12",
+          "keyExchangeSettings": {
+            "mode": 7
+          }
+        }
+      }
+    }
+  ]
+}

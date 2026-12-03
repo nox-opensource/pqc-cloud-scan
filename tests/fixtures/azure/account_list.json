@@ -1,0 +1,16 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "Example subscription",
+    "state": "Enabled",
+    "user": {
+      "name": "reader@example.com",
+      "type": "user"
+    }
+  },
+  {
+    "id": "22222222-2222-2222-2222-222222222222",
+    "name": "Disabled sub",
+    "state": "Disabled"
+  }
+]

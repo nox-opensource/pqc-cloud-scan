@@ -1,0 +1,14 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/diskEncryptionSets/des-example",
+    "name": "des-example",
+    "location": "westeurope",
+    "encryptionType": "EncryptionAtRestWithCustomerKey",
+    "activeKey": {
+      "keyUrl": "https://vault-a.vault.azure.net/keys/k/0123",
+      "sourceVault": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KeyVault/vaults/vault-a"
+      }
+    }
+  }
+]

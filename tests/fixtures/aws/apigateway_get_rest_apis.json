@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "abc123def4",
+      "name": "example-rest",
+      "endpointConfiguration": {
+        "types": [
+          "REGIONAL"
+        ]
+      },
+      "disableExecuteApiEndpoint": false
+    },
+    {
+      "id": "zzz999yyy8",
+      "name": "example-private",
+      "endpointConfiguration": {
+        "types": [
+          "PRIVATE"
+        ]
+      },
+      "securityPolicy": "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
+    }
+  ]
+}

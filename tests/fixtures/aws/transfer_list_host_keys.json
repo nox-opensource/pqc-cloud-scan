@@ -1,0 +1,13 @@
+{
+  "ServerId": "s-1111aaaa2222bbbb3",
+  "HostKeys": [
+    {
+      "Arn": "arn:aws:transfer:us-east-1:111122223333:host-key/s-1111aaaa2222bbbb3/hostkey-1111aaaa2222bbbb3",
+      "HostKeyId": "hostkey-1111aaaa2222bbbb3",
+      "Fingerprint": "SHA256:EXAMPLEFINGERPRINT",
+      "Description": "example",
+      "Type": "ssh-rsa",
+      "DateImported": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
