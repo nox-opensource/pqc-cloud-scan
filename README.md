@@ -25,6 +25,8 @@ When we built this we found no open-source tool that inventories all three cloud
 npx skills add nox-opensource/pqc-cloud-scan
 ```
 
+It asks which coding agent to install for, and whether to install for this project or for your user (`-g`). The command guard (layer 2 under "Read-only" below) is a Claude Code hook: in another agent the skill still runs, but only the scanner's own allowlist and the instructions keep it to reads, so a read-only identity matters even more there.
+
 **Manually:** copy `skills/pqc-cloud-scan/` into `~/.claude/skills/` (or a project's `.claude/skills/`).
 
 Requirements: macOS or Linux (v0.1 is untested on Windows), Python 3.9 or later (standard library only; nothing to `pip install`) and the CLIs of the clouds you want scanned, already signed in: `aws` (v2), `gcloud`, `az`.
@@ -145,7 +147,7 @@ v0.1 is new. Here is what has and hasn't run against real resources.
 - **Google Cloud:** scanned across 19 real projects. Load balancer policies, SSL certificates, Certificate Manager, Cloud SQL, Cloud KMS and SSH-key checks have seen real resources. The Cloud VPN and service-account key checks have not: those projects had none.
 - **AWS:** every check ran without errors in all 17 enabled regions of a real account, but that account held almost nothing. Only the KMS check has seen a real resource. The other AWS checks are tested against response shapes taken from AWS documentation.
 - **Azure:** every check ran without errors on a real but empty subscription. All Azure checks are tested against documented response shapes only.
-- **Read-only behaviour:** after a scan of the AWS account, CloudTrail showed no write calls from the scanning identity. The guard and both install methods (plugin and plain skill) were exercised in real Claude Code sessions.
+- **Read-only behaviour:** after a scan of the AWS account, CloudTrail showed no write calls from the scanning identity. The guard and both install methods (plugin and plain skill) were exercised in real Claude Code sessions. That includes a project install made with `npx skills add`; its user-wide install (`-g`) was checked only by running the guard against the folders it uses, and no agent other than Claude Code has been tried.
 
 So a parsing bug on real AWS or Azure resources is possible. If a check reports nothing where you know resources exist, please open an issue; `coverage.json` shows which checks ran.
 
