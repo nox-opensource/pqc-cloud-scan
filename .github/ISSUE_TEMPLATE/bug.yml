@@ -22,4 +22,4 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: pqc-cloud-scan 0.1.0, Python 3.x, aws-cli 2.x / gcloud / az, OS
+      placeholder: pqc-cloud-scan 0.1.1, Python 3.x, aws-cli 2.x / gcloud / az, OS
