@@ -55,6 +55,19 @@ def fill(template: str, asset) -> str:
     return _ATTR.sub(lambda m: str(asset.attributes.get(m.group(1), "")), out)
 
 
+_PLACEHOLDER = re.compile(r"\{(?:attr:)?([A-Za-z0-9_]+)\}")
+_SCOPE_WORD = {"aws": "account", "gcp": "project", "azure": "subscription"}
+
+
+def generic(template: str, cloud: str) -> str:
+    """The template with <placeholders> in place of one resource's values: {attr:key_ring} -> <key ring>."""
+    def name(m):
+        key = m.group(1)
+        key = {"native_id": "id", "scope": _SCOPE_WORD.get(cloud, "scope")}.get(key, key)
+        return "<" + key.replace("_", " ") + ">"
+    return _PLACEHOLDER.sub(name, template or "")
+
+
 def group_time(rule_time: dict, n: int) -> Tuple[float, float]:
     base = (rule_time or {}).get("base", [0, 0])
     per = (rule_time or {}).get("per_item", [0, 0])
@@ -89,7 +102,8 @@ def _finding(asset, use, rule: Optional[dict]) -> Finding:
         outage_reason=(rule.get("outage") or {}).get("reason", ""),
         verified=verified, sources=sources, asset_id=asset.asset_id, asset_name=asset.name,
         native_id=asset.native_id, console_url=asset.console_url, identifier=use.identifier,
-        function=use.function, status=use.status, used_by=sorted(asset.used_by))
+        function=use.function, status=use.status, used_by=sorted(asset.used_by),
+        fix_steps_generic=[generic(s, asset.cloud) for s in fix.get("steps", [])])
 
 
 def evaluate(assets: list) -> List[Finding]:

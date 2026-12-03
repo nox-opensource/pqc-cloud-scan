@@ -3,17 +3,23 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Iterable, List, Optional, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from . import classify, registry, rules
 from .context import ScanContext
 from .errors import CallError, NotAllowed
 from .model import Asset, Coverage, Finding
 
+POLICY_REASON = "blocked by an organization policy (SCP); no permission grant would change this"
+REGION_POLICY_REASON = "region blocked by an organization policy (SCP); nothing here was checked"
+NETWORK_REASON = "could not reach the cloud API (network problem); nothing was checked here"
+NOT_OFFERED_REASON = "service not offered in this region"
+
 _REASONS = {
     "access_denied": ("not_checked", "access denied"),
-    # an organization policy (for example an AWS SCP that denies a region) is not a missing grant
-    "blocked_by_policy": ("not_applicable", "blocked by an organization policy (SCP)"),
+    # an organization policy (for example an AWS SCP) is not a missing grant, but nothing was checked
+    "blocked_by_policy": ("not_checked", POLICY_REASON),
+    "unreachable": ("not_checked", NETWORK_REASON),
     "not_enabled": ("not_applicable", "service not enabled here"),
     "not_signed_in": ("not_checked", "not signed in"),
     "timeout": ("partial", "timeout"),
@@ -30,13 +36,44 @@ class ScanResult:
     coverage: List[Coverage] = field(default_factory=list)
 
 
-def _job(runner, scope, c, region: str) -> Tuple[List[Asset], Coverage]:
+def _unreachable(runner, scope, region: str, reach: Dict[tuple, bool]) -> Tuple[str, str]:
+    """The service endpoint didn't answer. If the cloud's identity endpoint answers in the same region the
+    service just isn't offered there; otherwise it is a network problem and nothing was checked."""
+    key = (scope.cloud, scope.id, region)
+    if key not in reach:
+        check = getattr(registry.adapter(scope.cloud), "region_reachable", None)
+        try:
+            reach[key] = bool(check(runner, scope, region)) if callable(check) else False
+        except Exception:
+            reach[key] = False
+    return ("not_applicable", NOT_OFFERED_REASON) if reach[key] else ("not_checked", NETWORK_REASON)
+
+
+def _collapse_policy_regions(coverage: List[Coverage]) -> List[Coverage]:
+    """A region where every check is blocked by an organization policy becomes one line, not one per check."""
+    by_region: Dict[tuple, List[Coverage]] = {}
+    for c in coverage:
+        by_region.setdefault((c.cloud, c.scope, c.region), []).append(c)
+    out: List[Coverage] = []
+    for (cloud, scope, region), rows in by_region.items():
+        if region not in ("global", "*") and len(rows) > 1 and all(r.reason == POLICY_REASON for r in rows):
+            out.append(Coverage(cloud=cloud, scope=scope, region=region, collector="all checks",
+                                status="not_checked", reason=REGION_POLICY_REASON))
+        else:
+            out.extend(rows)
+    return out
+
+
+def _job(runner, scope, c, region: str, reach: Dict[tuple, bool]) -> Tuple[List[Asset], Coverage]:
     ctx = ScanContext(scope.cloud, scope, runner, c.name)
     cov = Coverage(cloud=scope.cloud, scope=scope.id, region=region, collector=c.name, status="checked")
     try:
         assets = list(c.fn(ctx, region) or [])
     except CallError as e:
-        status, reason = _REASONS.get(e.kind, ("not_checked", "error"))
+        if e.kind == "unreachable":
+            status, reason = _unreachable(runner, scope, region, reach)
+        else:
+            status, reason = _REASONS.get(e.kind, ("not_checked", "error"))
         cov.status = status
         cov.reason = reason if e.kind not in ("other",) else f"error: {e.message[:200]}"
         if e.kind == "access_denied":
@@ -72,10 +109,12 @@ def run_scan(runner, scopes: Iterable, max_workers: int = 8,
             for region in regions:
                 jobs.append((scope, c, region))
     assets: List[Asset] = []
+    reach: Dict[tuple, bool] = {}
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        for found, cov in ex.map(lambda j: _job(runner, *j), jobs):
+        for found, cov in ex.map(lambda j: _job(runner, *j, reach), jobs):
             assets.extend(found)
             coverage.append(cov)
+    coverage = _collapse_policy_regions(coverage)
     for a in assets:
         classify.classify_asset(a)
     assets.sort(key=lambda a: a.sort_key())

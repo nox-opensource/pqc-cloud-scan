@@ -76,6 +76,12 @@ class RunnerTests(unittest.TestCase):
                 Runner(timeout=1).run("aws", ["kms", "list-keys"])
         self.assertEqual(ctx.exception.kind, "timeout")
 
+    def test_connection_failures_are_unreachable_not_not_enabled(self):
+        for text in ('Could not connect to the endpoint URL: "https://transfer.eu-west-9.amazonaws.com/"',
+                     'Connect timeout on endpoint URL: "https://kms.us-east-1.amazonaws.com/"',
+                     "SSL validation failed for https://kms.us-east-1.amazonaws.com/"):
+            self.assertEqual(classify_error("aws", text), "unreachable", text)
+
     def test_classify_error(self):
         cases = [
             ("aws", "An error occurred (AccessDeniedException) when calling", "access_denied"),

@@ -136,6 +136,24 @@ class AwsCollectorTests(unittest.TestCase):
         self.assertEqual([c.kind for c in by["E2EXAMPLE222"].crypto], ["aws.cloudfront.viewer"])  # S3 origin
         self.assertEqual(by["E2EXAMPLE222"].crypto[0].identifier, "TLSv1")
 
+    def test_apigateway_domain_listed_by_both_api_versions_is_reported_once(self):
+        """A regional custom domain shows up in apigateway and apigatewayv2; the v1 view has its real policy."""
+        resp = responses()
+        resp["aws apigatewayv2 get-domain-names"] = {"Items": [
+            {"DomainName": "API.example.com", "DomainNameConfigurations": [{"SecurityPolicy": "TLS_1_2"}]},
+            {"DomainName": "http.example.com", "DomainNameConfigurations": [{"SecurityPolicy": "TLS_1_2"}]}]}
+        assets, _ = collect("aws.apigateway", resp=resp)
+        names = sorted((a.resource_type, a.name) for a in assets if "domain" in a.resource_type)
+        self.assertEqual(names, [("apigw_domain", "api.example.com"), ("apigw_domain", "edge.example.com"),
+                                 ("apigw_v2_domain", "http.example.com")])
+
+    def test_region_reachable_asks_sts_in_that_region(self):
+        runner = FakeRunner(responses(), {})
+        self.assertTrue(aws.ADAPTER.region_reachable(runner, SCOPE, "eu-west-1"))
+        self.assertIn("--region eu-west-1", [c for c in runner.calls if "sts get-caller-identity" in c][-1])
+        down = FakeRunner(responses(), {"aws sts get-caller-identity": ("unreachable", "Could not connect")})
+        self.assertFalse(aws.ADAPTER.region_reachable(down, SCOPE, "eu-west-1"))
+
     def test_apigateway_parses_fixture(self):
         assets, _ = collect("aws.apigateway")
         by = self.by_type(assets)

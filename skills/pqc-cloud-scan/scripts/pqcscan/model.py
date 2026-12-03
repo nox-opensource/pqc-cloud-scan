@@ -114,6 +114,8 @@ class Finding:
     function: str
     status: str
     used_by: List[str] = field(default_factory=list)
+    # the steps with <placeholders> instead of this resource's names, for the group heading in reports
+    fix_steps_generic: List[str] = field(default_factory=list)
 
     def sort_key(self) -> tuple:
         return (self.cloud, self.scope, self.region, self.resource_type, self.native_id, self.rule_id,

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 CALL_ERROR_KINDS = ("access_denied", "blocked_by_policy", "not_enabled", "not_signed_in", "not_found", "throttled",
-                    "timeout", "other")
+                    "timeout", "unreachable", "other")
 
 
 class CallError(Exception):

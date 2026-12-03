@@ -22,7 +22,7 @@ Classification: **vulnerable** (RSA, elliptic-curve or classical key exchange on
 
 ### Google Cloud
 
-- Cloud KMS keys, all versions
+- Cloud KMS keys, every version that still holds key material (destroyed versions are skipped)
 - Load balancer SSL policies and target proxies
 - Classic Compute SSL certificates
 - Certificate Manager

@@ -32,6 +32,8 @@ _SSH_ITEMS = 'filter("key=(ssh-keys enable-oslogin)")'
 PROJECT_METADATA_FORMAT = f"--format=json(commonInstanceMetadata.items.{_SSH_ITEMS})"
 INSTANCES_METADATA_FORMAT = f"--format=json(name,zone,metadata.items.{_SSH_ITEMS})"
 PROJECT_PROBE_FORMAT = "--format=json(name)"
+# The API returns sharedSecretHash (a hash of the tunnel's pre-shared key): ask only for what is classified.
+VPN_TUNNELS_FORMAT = "--format=json(name,selfLink,region,ikeVersion)"
 
 
 # ---------------------------------------------------------------- helpers
@@ -204,6 +206,9 @@ _PURPOSE_FUNCTION = {
 }
 
 
+KMS_SKIP_STATES = ("DESTROYED", "DESTROY_SCHEDULED")
+
+
 def _kms_parts(name: str) -> Dict[str, str]:
     parts = (name or "").split("/")
     out = {}
@@ -249,6 +254,8 @@ def collect_kms(ctx: ScanContext, region: str) -> List[Asset]:
 
     assets: List[Asset] = []
     for loc, rname, key, v in [x for found in _pmap(versions, all_keys) for x in found]:
+        if v.get("state") in KMS_SKIP_STATES:
+            continue  # no key material left (or about to be destroyed): nothing to fix
         algorithm = v.get("algorithm") or ""
         purpose = key.get("purpose") or ""
         parts = _kms_parts(v.get("name", ""))
@@ -356,10 +363,10 @@ def collect_certmanager(ctx: ScanContext, region: str) -> List[Asset]:
     cloud="gcp", name="gcp.vpn", service="compute", regional=False,
     operations=[("compute", "vpn-tunnels", "list")],
     permissions=["compute.vpnTunnels.list"],
-    probe=["compute", "vpn-tunnels", "list"])
+    probe=["compute", "vpn-tunnels", "list", "--format=json(name)"])
 def collect_vpn(ctx: ScanContext, region: str) -> List[Asset]:
     assets = []
-    for t in _as_list(ctx.call(["compute", "vpn-tunnels", "list"])):
+    for t in _as_list(ctx.call(["compute", "vpn-tunnels", "list", VPN_TUNNELS_FORMAT])):
         link = t.get("selfLink", "")
         ike = t.get("ikeVersion")
         a = Asset(cloud="gcp", scope=ctx.scope.id, region=_region_of(t.get("region", "") or link),

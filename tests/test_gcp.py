@@ -26,7 +26,8 @@ def responses():
         "gcp compute target-ssl-proxies list": fx("gcp", "ssl_proxies.json"),
         "gcp compute ssl-certificates list": fx("gcp", "ssl_certificates.json"),
         "gcp certificate-manager certificates list": fx("gcp", "certmanager.json"),
-        "gcp compute vpn-tunnels list": fx("gcp", "vpn_tunnels.json"),
+        # FakeRunner doesn't apply the projection: the fixture still carries sharedSecretHash, which must be dropped
+        f"gcp compute vpn-tunnels list {gcp.VPN_TUNNELS_FORMAT}": fx("gcp", "vpn_tunnels.json"),
         "gcp iam service-accounts list": fx("gcp", "sa_list.json"),
         f"gcp iam service-accounts keys list --iam-account app@{P}.iam.gserviceaccount.com --managed-by=user":
             fx("gcp", "sa_keys.json"),
@@ -54,9 +55,10 @@ class GcpTests(unittest.TestCase):
 
     def test_kms_parses_fixture(self):
         assets, _ = collect("gcp.kms")
-        self.assertEqual(len(assets), 5)  # all versions, including destroyed and unknown
-        a = {x.name: x for x in assets}["app-ring/signer/v2"]
-        self.assertEqual((a.resource_type, a.region, a.attributes["state"]), ("kms_key_version", "global", "DESTROYED"))
+        self.assertEqual(len(assets), 4)  # every version that still holds key material
+        self.assertNotIn("app-ring/signer/v2", {x.name for x in assets})  # DESTROYED: nothing left to fix
+        a = {x.name: x for x in assets}["app-ring/signer/v1"]
+        self.assertEqual((a.resource_type, a.region, a.attributes["state"]), ("kms_key_version", "global", "ENABLED"))
         use = a.crypto[0]
         self.assertEqual((use.function, use.kind, use.identifier),
                          ("signature", "gcp.kms.algorithm", "RSA_SIGN_PSS_2048_SHA256"))
@@ -128,7 +130,7 @@ class GcpTests(unittest.TestCase):
         for f in r.findings:
             by_rule.setdefault(f.rule_id, []).append(f)
         sign = by_rule["gcp-kms-signing-classical"]
-        self.assertEqual(len(sign), 2)
+        self.assertEqual(len(sign), 1)  # the destroyed version of the same key is not a finding
         self.assertEqual((sign[0].category, sign[0].fix_status, sign[0].urgency), ("signing_keys", "fix_available", "later"))
         self.assertEqual({f.asset_name for f in by_rule["gcp-lb-pq-deferred-https-global"]}, {"web-proxy"})
         self.assertNotIn("gcp-lb-pq-deferred-ssl", by_rule)  # tcp-proxy uses a policy with no PQ setting
@@ -159,6 +161,14 @@ class GcpTests(unittest.TestCase):
         self.assertEqual(statuses["app-ring/data/v1"], "safe")
         lbs = {a.name: a.crypto[0].status for a in r.assets if a.resource_type == "lb_target_proxy"}
         self.assertEqual((lbs["api-proxy"], lbs["bare-proxy"], lbs["web-proxy"]), ("hybrid", "hybrid", "vulnerable"))
+
+    def test_vpn_read_is_projected_so_the_secret_hash_is_never_requested(self):
+        runner = FakeRunner(responses())
+        collect("gcp.vpn", runner)
+        calls = [c for c in runner.calls if "vpn-tunnels" in c]
+        self.assertTrue(calls and all("--format=json(name,selfLink,region,ikeVersion)" in c for c in calls), calls)
+        probe = {x.name: x for x in registry.collectors_for("gcp")}["gcp.vpn"].probe
+        self.assertIn("--format=json(name)", probe)
 
     def test_probe_not_enabled_is_not_applicable(self):
         msg = "API [cloudkms.googleapis.com] has not been used in project 123 before or it is disabled."

@@ -4,6 +4,7 @@ import unittest
 from tests.core_fixture import RULES, install
 from tests.helpers import FakeRunner, TempRules
 from pqcscan import registry
+from pqcscan.aggregate import summarize
 from pqcscan.engine import run_scan
 from pqcscan.preflight import Scope
 
@@ -43,12 +44,36 @@ class EngineTests(unittest.TestCase):
         self.assertEqual((cov["aws.lb"].status, cov["aws.lb"].reason), ("not_checked", "not signed in"))
         self.assertEqual(len([f for f in r.findings if f.rule_id == "t-cert"]), 1)
 
-    def test_organization_policy_denial_is_not_applicable(self):
+    def test_organization_policy_denial_counts_as_not_checked(self):
+        """A service an organization policy blocks was not checked: it must show in the summary, with no grant advice."""
         r = self.scan(lb_error=("blocked_by_policy", "with an explicit deny in a service control policy"))
         cov = {c.collector: c for c in r.coverage}
-        self.assertEqual((cov["aws.lb"].status, cov["aws.lb"].reason, cov["aws.lb"].permission_needed),
-                         ("not_applicable", "blocked by an organization policy (SCP)", ""))
+        self.assertEqual((cov["aws.lb"].status, cov["aws.lb"].permission_needed), ("not_checked", ""))
+        self.assertIn("organization policy", cov["aws.lb"].reason)
         self.assertEqual(cov["aws.cert"].status, "checked")
+        with TempRules(RULES):
+            self.assertEqual(summarize(r, [SCOPE])["rows"]["not_checked"]["aws"], 1)
+
+    def test_region_blocked_for_every_check_is_one_line(self):
+        scp = ("blocked_by_policy", "explicit deny in a service control policy")
+        r = self.scan(lb_error=scp, cert_error=scp)
+        self.assertEqual([(c.collector, c.status) for c in r.coverage], [("all checks", "not_checked")])
+        self.assertIn("region blocked by an organization policy", r.coverage[0].reason)
+
+    def test_unreachable_endpoint_is_not_checked_unless_the_region_answers(self):
+        """A network failure must never be recorded as "nothing here"."""
+        down = ("unreachable", 'Could not connect to the endpoint URL: "https://elasticloadbalancing.r1.amazonaws.com/"')
+        r = self.scan(lb_error=down)  # the fake adapter can't confirm the region answers
+        cov = {c.collector: c for c in r.coverage}
+        self.assertEqual(cov["aws.lb"].status, "not_checked")
+        self.assertIn("network problem", cov["aws.lb"].reason)
+        responses, errors = install(lb_error=down)
+        registry.adapter("aws").region_reachable = lambda runner, scope, region: True
+        with TempRules(RULES):
+            r = run_scan(FakeRunner(responses, errors), [SCOPE])
+        cov = {c.collector: c for c in r.coverage}
+        self.assertEqual((cov["aws.lb"].status, cov["aws.lb"].reason),
+                         ("not_applicable", "service not offered in this region"))
 
     def test_timeout_marks_partial(self):
         r = self.scan(lb_error=("timeout", "timed out"))

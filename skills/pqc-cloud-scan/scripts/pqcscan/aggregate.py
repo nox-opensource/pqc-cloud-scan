@@ -24,7 +24,7 @@ def groups(findings: list) -> List[dict]:
             g = by_rule[f.rule_id] = {
                 "rule_id": f.rule_id, "title": f.title, "category": f.category, "urgency": f.urgency,
                 "fix_status": f.fix_status, "difficulty": f.difficulty, "outage_level": f.outage_level,
-                "outage_reason": f.outage_reason, "time_hours": f.time_hours, "fix_steps": f.fix_steps,
+                "outage_reason": f.outage_reason, "time_hours": f.time_hours, "fix_steps": f.fix_steps_generic or f.fix_steps,
                 "docs_url": f.docs_url, "sources": f.sources, "verified": f.verified,
                 "count": 0, "clouds": set(), "findings": []}
         g["count"] += 1

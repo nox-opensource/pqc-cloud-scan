@@ -169,6 +169,14 @@ class Adapter(BaseAdapter):
                 return r
         return regions[0]
 
+    def region_reachable(self, runner, scope: Scope, region: str) -> bool:
+        """STS has an endpoint in every enabled region: if it answers there, the network is fine."""
+        try:
+            self._ctx(runner, scope).call(["sts", "get-caller-identity"], region)
+            return True
+        except CallError:
+            return False
+
     def identity(self, runner, scope: Scope) -> Identity:
         who = self._caller(runner, scope.profile)
         arn = who.get("Arn", "")
@@ -470,8 +478,10 @@ def _endpoint_type(config) -> str:
 def collect_apigateway(ctx: ScanContext, region: str) -> List[Asset]:
     assets = []
     base = _console(region, "apigateway/main")
+    v1_domains = set()
     for d in _items(ctx.call(["apigateway", "get-domain-names"], region), "items", "Items"):
         name = d.get("domainName", "")
+        v1_domains.add(name.lower())
         a = _asset(ctx, region, "apigateway", "apigw_domain", name, d.get("domainNameArn") or name,
                    f"{base}/publish/domain-names?region={region}",
                    endpoint_type=_endpoint_type(d.get("endpointConfiguration")))
@@ -494,6 +504,8 @@ def collect_apigateway(ctx: ScanContext, region: str) -> List[Asset]:
         assets.append(a)
     for d in _items(ctx.call(["apigatewayv2", "get-domain-names"], region), "Items", "items"):
         name = d.get("DomainName", "")
+        if name.lower() in v1_domains:
+            continue  # the same custom domain, already reported above with its real security policy
         configs = d.get("DomainNameConfigurations") or [{}]
         policy = _as_dict(configs[0]).get("SecurityPolicy") or "TLS_1_2"
         a = _asset(ctx, region, "apigatewayv2", "apigw_v2_domain", name, name,
