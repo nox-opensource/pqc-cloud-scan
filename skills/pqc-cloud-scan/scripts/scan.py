@@ -6,6 +6,8 @@ Commands:
   permissions --cloud X     the read permissions the scan needs
   preflight [scope flags]   the access check on its own
   scan --mode summary|verbose [scope flags]
+  plan [scope flags]        one scan command per account, project or subscription, plus the combine command
+  combine DIR               one summary (and report) from the results of several scans
 
 Exit codes: 0 ok · 2 usage · 3 missing read access · 4 identity can write · 5 not signed in
 """
@@ -16,6 +18,7 @@ import datetime
 import json
 import os
 import platform
+import shlex
 import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -24,10 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pqcscan import __version__, data, registry  # noqa: E402
 from pqcscan.aggregate import summarize  # noqa: E402
-from pqcscan.engine import run_scan  # noqa: E402
+from pqcscan.engine import ScanResult, run_scan  # noqa: E402
 from pqcscan.errors import CallError  # noqa: E402
-from pqcscan.model import CLOUD_LABELS, CLOUDS  # noqa: E402
-from pqcscan.preflight import run_preflight  # noqa: E402
+from pqcscan.model import CLOUD_LABELS, CLOUDS, Asset, Coverage, CryptoUse, Finding  # noqa: E402
+from pqcscan.preflight import Scope, run_preflight  # noqa: E402
 from pqcscan.render import render_report, render_summary  # noqa: E402
 from pqcscan.runner import Runner  # noqa: E402
 
@@ -74,7 +77,10 @@ def _split_clouds(value: str) -> List[str]:
 def _add_scope_flags(p: argparse.ArgumentParser) -> None:
     p.add_argument("--clouds", help="comma-separated: aws,gcp,azure (default: every cloud whose CLI is installed "
                                     "and signed in)")
-    p.add_argument("--aws-profile", help="AWS CLI profile to scan (one account per run)")
+    p.add_argument("--aws-profile", action="append", default=[],
+                   help="AWS CLI profile to scan, one account each (repeatable)")
+    p.add_argument("--aws-all-profiles", action="store_true",
+                   help="every AWS CLI profile that is signed in (each account once)")
     p.add_argument("--aws-region", action="append", default=[], help="limit AWS regions (repeatable)")
     p.add_argument("--gcp-project", action="append", default=[], help="GCP project ID (repeatable)")
     p.add_argument("--gcp-all-projects", action="store_true", help="every GCP project you can see")
@@ -105,6 +111,14 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
     sp.add_argument("--out", help="output folder (default ./pqc-scan-results/<timestamp>)")
     sp.add_argument("--max-workers", type=_positive_int, default=8, metavar="N",
                     help="collector calls run in parallel (default 8)")
+    pl = sub.add_parser("plan", help="print one scan command per account, project or subscription")
+    _add_scope_flags(pl)
+    pl.add_argument("--mode", choices=["summary", "verbose"], default="summary")
+    pl.add_argument("--out", help="run folder (default ./pqc-scan-results/<timestamp>)")
+    cp = sub.add_parser("combine", help="combine the results of several scans into one summary")
+    cp.add_argument("dirs", nargs="+", metavar="DIR", help="a run folder made by `plan`, or result folders")
+    cp.add_argument("--mode", choices=["summary", "verbose"], default="summary")
+    cp.add_argument("--out", help="output folder (default <first DIR>/combined)")
     args = ap.parse_args(argv)
     if not args.command:
         ap.print_help()
@@ -113,7 +127,7 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
         chosen = _split_clouds(args.clouds)
         bad = [c for c in chosen if c not in CLOUDS]
         if bad or not chosen:
-            parser = {"list": lp, "preflight": fp, "scan": sp}[args.command]
+            parser = {"list": lp, "preflight": fp, "scan": sp, "plan": pl}[args.command]
             parser.error(f"--clouds: unknown cloud(s) {', '.join(bad) or repr(args.clouds)} "
                          f"(choose from {', '.join(CLOUDS)})")  # exits 2
     return args
@@ -128,7 +142,7 @@ def selected_clouds(clouds_arg: Optional[str]) -> List[str]:
 
 def _named_clouds(args) -> List[str]:
     named = []
-    if args.aws_profile or args.aws_region:
+    if args.aws_profile or args.aws_all_profiles or args.aws_region:
         named.append("aws")
     if args.gcp_project or args.gcp_all_projects:
         named.append("gcp")
@@ -154,6 +168,25 @@ def requested_clouds(args) -> List[str]:
 _HINT_KINDS = ("not_signed_in", "no_scope")
 
 
+def aws_all_profiles(ad, runner) -> Tuple[list, list]:
+    """Every configured AWS profile that is signed in, each account once. Returns (scopes, skipped):
+    a profile whose sign-in expired, or that reaches an account another profile already covers, is
+    skipped and named."""
+    scopes, skipped, seen = [], [], {}
+    for s in ad.list_scopes(runner):
+        if s.status:
+            skipped.append({"cloud": "aws", "scope": s.label, "kind": "not_signed_in", "why": s.status,
+                            "message": "this profile is not part of the scan", "hint": ad.sign_in_hint(s)})
+        elif s.id in seen:
+            skipped.append({"cloud": "aws", "scope": s.label, "kind": "duplicate", "why": "same account",
+                            "message": f"account {s.id} is already scanned through profile {seen[s.id]}",
+                            "hint": ""})
+        else:
+            seen[s.id] = s.profile or "default"
+            scopes.append(s)
+    return scopes, skipped
+
+
 def build_scopes(args, runner, auto: bool = False) -> Tuple[list, list, list]:
     """Returns (scopes, failures, skipped). A cloud that can't start is a failure (the run stops)
     when it was named, and is skipped when nothing was named (auto)."""
@@ -168,8 +201,11 @@ def build_scopes(args, runner, auto: bool = False) -> Tuple[list, list, list]:
         bucket = skipped if auto else failures
         try:
             if cloud == "aws":
-                if args.aws_profile:
-                    found = ad.resolve(runner, [args.aws_profile], list(args.aws_region))
+                if args.aws_all_profiles:
+                    found, left_out = aws_all_profiles(ad, runner)
+                    skipped.extend(left_out)
+                elif args.aws_profile:
+                    found = ad.resolve(runner, list(args.aws_profile), list(args.aws_region))
                 else:
                     found = ad.default_scopes(runner)
                 if args.aws_region:
@@ -246,8 +282,8 @@ def preflight_text(checks: list, failures: list, code: int, skipped: Optional[li
             out.append(f"  {f['hint']}")
     for k in skipped or []:
         where = f" {k['scope']}" if k.get("scope") else ""
-        out.append(f"[{CLOUD_LABELS.get(k['cloud'], k['cloud'])}]{where} skipped, no cloud was named "
-                   f"({k['kind']}): {_one_line(k['message'])}")
+        out.append(f"[{CLOUD_LABELS.get(k['cloud'], k['cloud'])}]{where} skipped, "
+                   f"{k.get('why', 'no cloud was named')} ({k['kind']}): {_one_line(k['message'])}")
         if k.get("hint"):
             out.append(f"  {k['hint']}")
     for c in checks:
@@ -299,7 +335,7 @@ def preflight_text(checks: list, failures: list, code: int, skipped: Optional[li
     }[code]
     out.append(verdict)
     if code == EXIT_OK and skipped:
-        out.append("Skipped clouds are not part of this scan.")
+        out.append("Skipped clouds, accounts and profiles are not part of this scan.")
     return "\n".join(out) + "\n"
 
 
@@ -369,6 +405,121 @@ def cmd_preflight(args, runner) -> int:
     return acc["code"]
 
 
+def one_line(summary: dict) -> str:
+    """The result in one line, for progress updates after each account, project or subscription."""
+    rows = summary["rows"]
+    urgent = rows["key_exchange"]["total"] + rows["data_keys"]["total"]
+    later = rows["certificates"]["total"] + rows["signing_keys"]["total"]
+    return (f"{urgent} urgent · {later} later · {rows['unknown']['total']} unknown · "
+            f"{rows['safe']['total']} safe or hybrid · {rows['not_checked']['total']} checks not run")
+
+
+def write_results(out: Path, result, scopes: list, mode: str, extra_run: dict) -> str:
+    summary = summarize(result, scopes)
+    meta = {"date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(), "mode": mode,
+            "version": __version__}
+    _dump(out / "inventory.json", [a.to_dict() for a in result.assets])
+    _dump(out / "findings.json", [f.to_dict() for f in result.findings])
+    _dump(out / "coverage.json", [c.to_dict() for c in result.coverage])
+    summary_md = render_summary(summary, meta)
+    (out / "summary.md").write_text(summary_md, encoding="utf-8")
+    if mode == "verbose":
+        (out / "report.md").write_text(render_report(result, summary, meta), encoding="utf-8")
+    run = {"tool": "pqc-cloud-scan", "version": __version__, "rules_versions": data.rules_versions(), "mode": mode,
+           "scopes": [s.to_dict() for s in scopes], "python": platform.python_version(),
+           "result_line": one_line(summary)}
+    run.update(extra_run)
+    _dump(out / "run.json", run)
+    return summary_md
+
+
+def _scope_slug(scope) -> str:
+    safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in (scope.id or scope.label or "scope"))
+    return f"{scope.cloud}-{safe}"
+
+
+def cmd_plan(args, runner) -> int:
+    """Print one scan command per account, project or subscription, then the combine command, so results
+    can be reported as each one finishes."""
+    acc = access_check(args, runner)
+    if acc["code"] != EXIT_OK:
+        print(preflight_text(acc["checks"], acc["failures"], acc["code"], acc["skipped"]), end="")
+        return acc["code"]
+    started = datetime.datetime.now(datetime.timezone.utc)
+    run_dir = Path(args.out) if args.out else Path("pqc-scan-results") / started.strftime("%Y-%m-%dT%H%M%S")
+    script = shlex.quote(str(Path(__file__).resolve()))
+    common = ["--mode", args.mode]
+    if args.allow_write_identity:
+        common.append("--allow-write-identity")
+    if args.continue_without_permissions:
+        common.append("--continue-without-permissions")
+    for flag, value in (("--gcp-impersonate", args.gcp_impersonate),
+                        ("--gcp-access-token-file", args.gcp_access_token_file)):
+        if value:
+            common += [flag, value]
+    for region in args.aws_region:
+        common += ["--aws-region", region]
+    for k in acc["skipped"]:
+        where = f" {k['scope']}" if k.get("scope") else ""
+        print(f"# skipped: {CLOUD_LABELS.get(k['cloud'], k['cloud'])}{where} ({k.get('why', k['kind'])})")
+    print(f"# {len(acc['scopes'])} scans. Run each command on its own, in this order, then the last one.")
+    for s in acc["scopes"]:
+        if s.cloud == "aws":
+            pick = ["--clouds", "aws"] + (["--aws-profile", s.profile] if s.profile else [])
+        elif s.cloud == "gcp":
+            pick = ["--gcp-project", s.id]
+        else:
+            pick = ["--azure-subscription", s.id]
+        argv = ["scan"] + pick + common + ["--out", str(run_dir / _scope_slug(s))]
+        print(f"python3 {script} " + " ".join(shlex.quote(a) for a in argv) + f"   # {s.label}")
+    print(f"python3 {script} combine {shlex.quote(str(run_dir))} --mode {args.mode}   # the combined result")
+    return EXIT_OK
+
+
+def _load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+def cmd_combine(args) -> int:
+    folders = []
+    for d in map(Path, args.dirs):
+        if (d / "run.json").exists():
+            folders.append(d)
+        else:  # a run folder: every result folder inside it
+            folders += sorted(p for p in d.iterdir() if p.is_dir() and p.name != "combined" and (p / "run.json").exists())
+    if not folders:
+        print("combine: no scan results found in " + ", ".join(args.dirs), file=sys.stderr)
+        return EXIT_USAGE
+    assets, findings, coverage, scopes = {}, {}, {}, {}
+    for d in folders:
+        for a in _load(d / "inventory.json"):
+            a = dict(a)
+            a.pop("asset_id", None)
+            a["crypto"] = [CryptoUse(**u) for u in a.get("crypto", [])]
+            obj = Asset(**a)
+            assets[obj.sort_key()] = obj
+        for f in _load(d / "findings.json"):
+            obj = Finding(**f)
+            findings[obj.sort_key()] = obj
+        for c in _load(d / "coverage.json"):
+            obj = Coverage(**c)
+            coverage[(obj.cloud, obj.scope, obj.collector, obj.region)] = obj
+        run = _load(d / "run.json") or {}
+        for s in run.get("scopes", []):
+            scopes[(s["cloud"], s["id"])] = Scope(**s)
+    result = ScanResult(assets=[assets[k] for k in sorted(assets)], findings=[findings[k] for k in sorted(findings)],
+                        coverage=[coverage[k] for k in sorted(coverage)])
+    out = Path(args.out) if args.out else Path(args.dirs[0]) / "combined"
+    make_out_dir(out)
+    summary_md = write_results(out, result, [scopes[k] for k in sorted(scopes)], args.mode,
+                               {"combined_from": [str(d) for d in folders]})
+    print(summary_md)
+    print(f"Files: {out.resolve()}")
+    if args.mode == "verbose":
+        print(f"Full report: {(out / 'report.md').resolve()}")
+    return EXIT_OK
+
+
 def cmd_scan(args, runner) -> int:
     started = datetime.datetime.now(datetime.timezone.utc)
     acc = access_check(args, runner)
@@ -378,23 +529,20 @@ def cmd_scan(args, runner) -> int:
         return code
     out = Path(args.out) if args.out else Path("pqc-scan-results") / started.strftime("%Y-%m-%dT%H%M%S")
     make_out_dir(out)
-    result = run_scan(runner, scopes, max_workers=args.max_workers, skip=acc["skip"])
-    summary = summarize(result, scopes)
-    meta = {"date": started.date().isoformat(), "mode": args.mode, "version": __version__}
+    def progress(scope, done: int, total: int, resources: int, not_run: int) -> None:
+        note = f", {not_run} checks not run" if not_run else ""
+        print(f"  collected {done}/{total}: [{CLOUD_LABELS.get(scope.cloud, scope.cloud)}] {scope.label} "
+              f"({resources} resources{note})", file=sys.stderr, flush=True)
+
+    result = run_scan(runner, scopes, max_workers=args.max_workers, skip=acc["skip"],
+                      progress=progress if len(scopes) > 1 else None)
     _dump(out / "preflight.json", {"failures": failures, "skipped": acc["skipped"],
                                    "checks": [c.to_dict() for c in checks]})
-    _dump(out / "inventory.json", [a.to_dict() for a in result.assets])
-    _dump(out / "findings.json", [f.to_dict() for f in result.findings])
-    _dump(out / "coverage.json", [c.to_dict() for c in result.coverage])
-    summary_md = render_summary(summary, meta)
-    (out / "summary.md").write_text(summary_md, encoding="utf-8")
-    if args.mode == "verbose":
-        (out / "report.md").write_text(render_report(result, summary, meta), encoding="utf-8")
-    _dump(out / "run.json", {
-        "tool": "pqc-cloud-scan", "version": __version__, "rules_versions": data.rules_versions(),
-        "mode": args.mode, "started_at": started.isoformat(),
-        "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "argv": sys.argv[1:], "scopes": [s.to_dict() for s in scopes], "python": platform.python_version()})
+    summary_md = write_results(out, result, scopes, args.mode, {
+        "started_at": started.isoformat(),
+        "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "argv": sys.argv[1:]})
+    if len(scopes) == 1:
+        print(f"Result for {scopes[0].label}: {one_line(summarize(result, scopes))}\n")
     print(summary_md)
     print(f"Files: {out.resolve()}")
     if args.mode == "verbose":
@@ -407,11 +555,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     registry.load_clouds()
     if args.command == "permissions":
         return cmd_permissions(args)
+    if args.command == "combine":
+        return cmd_combine(args)
     runner = make_runner(args)
     if args.command == "list":
         return cmd_list(args, runner)
     if args.command == "preflight":
         return cmd_preflight(args, runner)
+    if args.command == "plan":
+        return cmd_plan(args, runner)
     return cmd_scan(args, runner)
 
 

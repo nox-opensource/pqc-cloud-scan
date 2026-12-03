@@ -34,14 +34,14 @@ Requirements: macOS or Linux (v0.1 is untested on Windows), Python 3.9 or later 
 ```
 /pqc-cloud-scan                                  lists what you can reach and asks what to scan
 /pqc-cloud-scan verbose                          full detail, per resource
-/pqc-cloud-scan summary aws gcp                  limit which clouds are scanned
+/pqc-cloud-scan summary aws gcp                  everything you can reach on AWS and GCP
 /pqc-cloud-scan verbose aws:prod gcp:acme-prod   one AWS profile, one GCP project
-/pqc-cloud-scan gcp:all azure:all                every project and subscription you can see
+/pqc-cloud-scan azure                            every Azure subscription you can see
 ```
 
 Installed as a plugin, the command is `/pqc-cloud-scan:pqc-cloud-scan` (same arguments). You can also just ask: "check our prod AWS account for quantum-vulnerable crypto".
 
-`aws:<profile>`, `gcp:<project>` (repeatable), `gcp:all`, `azure:<subscription>` (repeatable) and `azure:all` choose the scope. AWS is one profile (one account) per run. You can also ask in plain words, for example "check only our prod AWS account for quantum-vulnerable crypto".
+Naming a cloud means all of it: `aws` scans every account your signed-in AWS CLI profiles reach (each account once), `gcp` every project and `azure` every subscription you can see. `aws:<profile>`, `gcp:<project>` and `azure:<subscription>` (all repeatable) narrow it to exactly those. You can also ask in plain words, for example "use the pqc-cloud-scan skill on my AWS and GCP and give me the summary", or "check only our prod AWS account".
 
 If you name nothing, Claude lists what your credentials can reach and asks which to scan.
 
@@ -49,6 +49,8 @@ If you name nothing, Claude lists what your credentials can reach and asks which
 - Are you signed in? If not, it shows the sign-in command and stops.
 - Is every required read permission present? If not, it shows what is missing, the smallest role that grants it, and the grant commands for someone who manages access to run. It stops. You can tell Claude to continue without a permission; those checks are then reported as not checked.
 - Can the identity write? If so, it recommends a read-only identity and continues only if you explicitly confirm. The scan itself stays read-only either way.
+
+With more than one account, project or subscription, Claude scans them one at a time and posts a one-line result after each, then the combined result at the end.
 
 **Summary** (the default) gives one table across the clouds: findings by category and urgency, counts by fix status, total effort, outage-risk mix, the three actions to start with, and what wasn't checked. Claude sees only totals, no resource names.
 
@@ -98,7 +100,9 @@ python3 skills/pqc-cloud-scan/scripts/scan.py preflight --clouds aws --aws-profi
 python3 skills/pqc-cloud-scan/scripts/scan.py scan --mode verbose --clouds aws,gcp --aws-profile prod --gcp-project acme-prod
 ```
 
-Flags: `--clouds`, `--aws-profile`, `--aws-region` (repeatable), `--gcp-project` (repeatable), `--gcp-all-projects`, `--gcp-impersonate`, `--gcp-access-token-file`, `--azure-subscription` (repeatable), `--azure-all-subscriptions`, `--out`, `--max-workers`, `--allow-write-identity`, `--continue-without-permissions`.
+`scan.py plan <scope flags>` prints one `scan` command per account, project or subscription plus a `combine` command, which is how the skill reports progress; `scan.py combine <run folder>` merges their results into one summary. A single `scan` over many scopes prints a progress line as each one finishes collecting.
+
+Flags: `--clouds`, `--aws-profile` (repeatable), `--aws-all-profiles`, `--aws-region` (repeatable), `--gcp-project` (repeatable), `--gcp-all-projects`, `--gcp-impersonate`, `--gcp-access-token-file`, `--azure-subscription` (repeatable), `--azure-all-subscriptions`, `--out`, `--max-workers`, `--allow-write-identity`, `--continue-without-permissions`.
 
 With no `--clouds` and no scope flags it scans the current context of every installed CLI: AWS with `AWS_PROFILE` or, if that is unset, whatever the AWS CLI's own credential chain finds (environment variables, the default profile, an instance or container role); the active gcloud project; the active Azure subscription. A cloud whose CLI isn't installed or isn't signed in is skipped and named in the access check; the run stops only if no cloud is left. A cloud you name explicitly must be ready, or the run stops.
 

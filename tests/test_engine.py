@@ -80,6 +80,16 @@ class EngineTests(unittest.TestCase):
         cov = {c.collector: c for c in r.coverage}
         self.assertEqual((cov["aws.lb"].status, cov["aws.lb"].reason), ("partial", "timeout"))
 
+    def test_progress_is_reported_as_each_scope_finishes(self):
+        responses, errors = install()
+        other = Scope(cloud="aws", id="456", label="second", profile="q", regions=["r1"])
+        seen = []
+        with TempRules(RULES):
+            run_scan(FakeRunner(responses, errors), [SCOPE, other],
+                     progress=lambda scope, done, total, resources, not_run: seen.append(
+                         (scope.id, done, total, resources, not_run)))
+        self.assertEqual(seen, [("123", 1, 2, 4, 0), ("456", 2, 2, 4, 0)])
+
     def test_skip_marks_not_checked(self):
         responses, errors = install()
         with TempRules(RULES):

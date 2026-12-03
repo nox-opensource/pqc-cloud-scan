@@ -6,7 +6,7 @@ Classification: **vulnerable** (RSA, elliptic-curve or classical key exchange on
 
 ## Checked in v0.1
 
-### AWS (one account, one profile per run)
+### AWS (one account per CLI profile; all signed-in profiles, or the ones you name)
 
 - KMS keys, including keys the identity can't describe (reported as not checked)
 - ACM certificates, with what uses them
@@ -67,7 +67,7 @@ Coming in quick releases (design section 21):
 - Applying fixes
 - Continuous monitoring or alerting
 - Government and sovereign clouds (AWS GovCloud, Azure Government, Google sovereign offerings)
-- Scanning several AWS profiles or a whole AWS Organization in one run (one profile per run today)
+- Scanning a whole AWS Organization from one identity (today each account needs its own CLI profile)
 
 ## Other tools
 

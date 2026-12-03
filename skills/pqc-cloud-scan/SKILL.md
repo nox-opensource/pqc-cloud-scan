@@ -1,7 +1,7 @@
 ---
 name: pqc-cloud-scan
 description: Scan AWS, Google Cloud and Azure with read-only access for pre-quantum cryptography (RSA, ECC, classical TLS/IKE/SSH key exchange) and get fixes with difficulty, time and outage risk. Use when the user asks about quantum readiness, post-quantum (PQC) migration, CNSA 2.0, or quantum-vulnerable crypto in their cloud.
-argument-hint: "[summary|verbose] [aws:<profile>] [gcp:<project>|gcp:all] [azure:<subscription>|azure:all]"
+argument-hint: "[summary|verbose] [aws|aws:<profile>] [gcp|gcp:<project>] [azure|azure:<subscription>]"
 allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" *), Read
 hooks:
   PreToolUse:
@@ -46,17 +46,20 @@ Parse `$ARGUMENTS` (words separated by spaces, in any order):
 | Argument | Meaning |
 |---|---|
 | `summary` (default) or `verbose` | The mode: `--mode summary` or `--mode verbose` |
-| `aws`, `gcp`, `azure` (bare) | Limit clouds: `--clouds aws,gcp` (comma-joined list of the clouds named) |
-| `aws:<profile>` | `--aws-profile <profile>` (one AWS profile per run) |
-| `gcp:<project>` | `--gcp-project <project>` (repeat for each project) |
-| `gcp:all` | `--gcp-all-projects` |
-| `azure:<id>` | `--azure-subscription <id>` (repeat for each subscription) |
-| `azure:all` | `--azure-all-subscriptions` |
+| `aws` (bare) or `aws:all` | Everything reachable on AWS: `--aws-all-profiles` (every signed-in CLI profile, each account once) |
+| `gcp` (bare) or `gcp:all` | Every project you can see: `--gcp-all-projects` |
+| `azure` (bare) or `azure:all` | Every subscription you can see: `--azure-all-subscriptions` |
+| `aws:<profile>` | Only that account: `--aws-profile <profile>` (repeat for each profile) |
+| `gcp:<project>` | Only that project: `--gcp-project <project>` (repeat for each project) |
+| `azure:<id>` | Only that subscription: `--azure-subscription <id>` (repeat for each subscription) |
 
-A `cloud:value` argument also names that cloud. Always pass `--clouds` with every cloud the user named, bare or with a value, because the scanner otherwise scans every cloud whose CLI is installed. Pass no `--clouds` only when no cloud was named. Plain requests work too ("check only our prod AWS account"): map the words to the same flags. Ask if you can't tell which profile, project or subscription is meant.
+**Naming a cloud means all of it.** "Scan my AWS and GCP" scans every AWS account your signed-in profiles reach and every GCP project you can see. Don't ask which ones; the access check prints the list before anything is scanned. Narrow the scope only when the user names a profile, project or subscription.
 
-Example: `/pqc-cloud-scan verbose aws:prod gcp:all` runs
-`python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" scan --mode verbose --clouds aws,gcp --aws-profile prod --gcp-all-projects`.
+Always pass `--clouds` with every cloud the user named, bare or with a value, because the scanner otherwise scans every cloud whose CLI is installed. Pass no `--clouds` only when no cloud was named. Plain requests work too ("use the skill on my aws and gcp and give me the summary", "check only our prod AWS account"): map the words to the same flags. Ask only if a named profile, project or subscription is ambiguous.
+
+Examples:
+- `/pqc-cloud-scan summary aws gcp` runs `python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" scan --mode summary --clouds aws,gcp --aws-all-profiles --gcp-all-projects`.
+- `/pqc-cloud-scan verbose aws:prod gcp` runs `python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" scan --mode verbose --clouds aws,gcp --aws-profile prod --gcp-all-projects`.
 
 Always quote the script path exactly as shown, and run the scanner as a command of its own: no `cd ... &&`, no pipes (`| tail`). A `> file 2>&1` redirect is fine. The guard blocks chained commands that mention a cloud.
 
@@ -72,17 +75,15 @@ If the user wants a chain that isn't set up yet, show them the config to add (fr
 
 ## Scope
 
-If the arguments name nothing to scan (no bare cloud and no `cloud:value`), find out what the credentials can reach:
+If the user named a cloud, don't ask: a bare cloud name means everything reachable in it, and a `cloud:value` means exactly that scope.
+
+Only when the request names no cloud at all, find out what the credentials can reach and ask which clouds to scan, with "all of them" as one choice:
 
 ```
 python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" list
 ```
 
-Do the same when `gcp` or `azure` is named bare, without a project or subscription: run `list` for those clouds, for example `python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" list --clouds gcp,azure`, and ask which projects or subscriptions to scan, exactly as when nothing was named.
-
-Show what came back and ask which to scan, with "all of them" as one choice for GCP projects and Azure subscriptions. AWS is one profile per run: the default credentials unless the user picks a profile, so mention the other profiles you can see and that they need a separate run. A profile listed as "sign-in expired" needs the printed sign-in command first. If the user already named a scope (`aws:<profile>`, `gcp:<project>`, `gcp:all`, `azure:<id>`, `azure:all`), don't ask; use it.
-
-If `list` shows a named scope isn't reachable, say how to sign in to it and stop.
+With all AWS profiles, each account is scanned once. A profile whose sign-in expired, or that reaches an account another profile already covers, is skipped and listed as "skipped" in the access check: tell the user which, and show the printed sign-in command. If a profile, project or subscription the user named isn't reachable, say how to sign in to it and stop.
 
 ## Preflight
 
@@ -100,21 +101,38 @@ Handle the exit code exactly:
 - **5, not signed in**: show the printed sign-in hint (or the error, if it isn't a sign-in problem) and stop.
 - **2**: you got the arguments wrong. Fix them, don't guess.
 
-When no cloud was named at all, clouds whose CLI is missing or not signed in are skipped instead of stopping the run, and the output lists them as "skipped". Tell the user which clouds were skipped and why; they are not part of the results.
+When no cloud was named at all, clouds whose CLI is missing or not signed in are skipped instead of stopping the run, and the output lists them as "skipped". Tell the user which clouds, accounts or profiles were skipped and why; they are not part of the results.
+
+The stops apply to the whole run: if any account, project or subscription is missing read access (exit 3) or its identity can write (exit 4), nothing is scanned until that is settled, exactly as above.
 
 Flags can combine, for example `--continue-without-permissions --allow-write-identity`, only when both conditions came up and the user agreed to each.
 
 ## Scan
 
+**Report as you go.** When the access check lists more than one account, project or subscription, don't run one big scan and make the user wait. Ask the scanner for a plan, with the same flags you settled on (including `--allow-write-identity` or `--continue-without-permissions` if the user agreed to them):
+
+```
+python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" plan --mode <summary|verbose> <scope flags>
+```
+
+It prints one `scan` command per account, project or subscription, and a final `combine` command. Then:
+
+1. Run the printed commands exactly as printed, one per tool call, in order.
+2. After each one, post one short line to the user before starting the next: the scope's name and its `Result for ...` line (urgent, later, unknown, safe, checks not run). Nothing else: no table, no resource names.
+3. If one scan fails, say so in its line and go on with the next.
+4. Run the final `combine` command. It prints the summary across everything; present that as the result.
+
+With a single account, project or subscription, run the scan directly:
+
 ```
 python3 "${CLAUDE_SKILL_DIR}/scripts/scan.py" scan --mode <summary|verbose> <scope flags>
 ```
 
-The scan runs preflight again and stops with the same exit codes, so repeat the flags you settled on. It prints the summary and the path of the results folder (`./pqc-scan-results/<timestamp>/`).
+Each scan runs the access check again and stops with the same exit codes. Results go to `./pqc-scan-results/<timestamp>/`: one folder per scope when you used a plan, plus `combined/` for the overall result.
 
 **Summary mode.** Discuss only totals: the table, counts by fix status, effort, outage mix, "start here", what wasn't checked, and resource-type counts. Do not name individual resources, and do not open `inventory.json`, `findings.json` or `report.md`. If the user wants names, suggest `verbose`.
 
-**Verbose mode.** Read `report.md` (use Read, in pieces if it is large) and present the highlights: the urgent findings first, the **No fix available yet** and **No fix without replacing it** items, the biggest groups, what was not checked and the exact permission that would change it. Don't paste the whole report; point to the file.
+**Verbose mode.** Read `report.md` (the one in `combined/` after a plan; use Read, in pieces if it is large) and present the highlights: the urgent findings first, the **No fix available yet** and **No fix without replacing it** items, the biggest groups, what was not checked and the exact permission that would change it. Don't paste the whole report; point to the file.
 
 Explain in plain words, and keep the report's wording for fix status:
 
@@ -141,7 +159,7 @@ Tell the user that the read-only guard stays active in this session after the sc
 
 ## Files
 
-Results are written to `./pqc-scan-results/<timestamp>/`: `summary.md`, `report.md` (verbose only), `findings.json`, `inventory.json`, `coverage.json`, `preflight.json`, `run.json`. They can contain resource names and identifiers, so remind the user to treat the folder as sensitive. A folder the scan creates is readable only by the user and carries a `.gitignore`, so it isn't committed by accident.
+Results are written to `./pqc-scan-results/<timestamp>/` (after a plan: one subfolder per scope, and `combined/`): `summary.md`, `report.md` (verbose only), `findings.json`, `inventory.json`, `coverage.json`, `preflight.json`, `run.json`. They can contain resource names and identifiers, so remind the user to treat the folder as sensitive. A folder the scan creates is readable only by the user and carries a `.gitignore`, so it isn't committed by accident.
 
 ## References
 
