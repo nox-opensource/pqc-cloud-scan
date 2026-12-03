@@ -38,8 +38,14 @@ _ERROR_PATTERNS = {
                            "error loading sso token", "sso token")),
         ("access_denied", ("accessdenied", "unauthorizedoperation", "is not authorized to perform",
                            "authorizationerror", "authorizationexception", "not authorized")),
+        # The endpoint did not answer: the service isn't offered in this region, or the network is down.
+        # The engine tells the two apart, so a network failure is never recorded as "nothing here".
+        ("unreachable", ("could not connect to the endpoint url", "connect timeout on endpoint url",
+                         "read timeout on endpoint url", "connection was closed before", "ssl validation failed",
+                         "failed to connect to proxy", "name or service not known", "nodename nor servname",
+                         "temporary failure in name resolution", "network is unreachable")),
         ("not_enabled", ("optinrequired", "subscriptionrequiredexception", "is not supported in this region",
-                         "could not connect to the endpoint url", "invalidaction", "unknownoperationexception")),
+                         "invalidaction", "unknownoperationexception")),
         ("throttled", ("throttl", "toomanyrequests", "rate exceeded")),
         ("not_found", ("notfound", "does not exist", "resourcenotfound", "nosuch")),
     ],

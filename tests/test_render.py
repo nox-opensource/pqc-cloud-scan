@@ -41,6 +41,34 @@ class RenderTests(unittest.TestCase):
         self.assertIn("`aws elbv2 modify-listener --listener-arn arn:lb/web`", md)
         self.assertIn("Used by: arn:lb/web", md)
 
+    def test_group_steps_never_name_one_resource(self):
+        """Steps shared by a group use <placeholders>; each resource's own values go in its Fix line."""
+        from pqcscan import rules as rules_mod
+        from pqcscan.model import Asset, CryptoUse
+        rule = {"id": "t-key", "title": "Keys", "resource_type": "key", "function": "signature", "status": ["vulnerable"],
+                "category": "signing_keys", "fix_status": "fix_available",
+                "fix": {"steps": ["Create a new key next to {attr:key} in {attr:key_ring} ({scope})."],
+                        "command": "make-key {attr:key}-new", "docs_url": ""},
+                "difficulty": "Medium", "time_hours": {"base": [1, 2], "per_item": [1, 1]},
+                "outage": {"level": "Low", "reason": "r"}, "sources": [{"url": "https://docs.example", "verified": "d"}]}
+        assets = []
+        for key in ("alpha", "beta"):
+            a = Asset(cloud="gcp", scope="p1", region="global", service="kms", resource_type="key", name=key,
+                      native_id=f"id/{key}", attributes={"key": key, "key_ring": f"ring-{key}"})
+            a.crypto.append(CryptoUse("signature", "k", "RSA", "e", status="vulnerable"))
+            assets.append(a)
+        with TempRules({"gcp": {"cloud": "gcp", "rules_version": "t", "algorithms": [], "rules": [rule]}}):
+            findings = rules_mod.evaluate(assets)
+        from pqcscan.engine import ScanResult
+        result = ScanResult(assets=assets, findings=findings, coverage=[])
+        md = render_report(result, summarize(result, [Scope(cloud="gcp", id="p1", label="p1")]), META)
+        self.assertIn("1. Create a new key next to <key> in <key ring> (<project>).", md)
+        self.assertNotIn("next to alpha", md)
+        self.assertNotIn("next to beta", md)
+        self.assertIn("`make-key alpha-new`", md)
+        self.assertIn("`make-key beta-new`", md)
+        self.assertEqual(findings[0].fix_steps, ["Create a new key next to alpha in ring-alpha (p1)."])
+
     def test_format_hours(self):
         self.assertEqual(format_hours(1, 3), "~1–3 hours")
         self.assertEqual(format_hours(8, 24), "~1–3 days")

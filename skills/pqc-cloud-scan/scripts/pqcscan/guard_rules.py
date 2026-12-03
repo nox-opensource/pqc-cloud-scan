@@ -34,14 +34,17 @@ PREFIXES = {"sudo", "env", "command", "time", "nice", "builtin"}
 # Programs that only print or search text, so a cloud name among their arguments is just text.
 HARMLESS = {"echo", "printf", "grep", "egrep", "fgrep", "rg", "cat", "ls", "head", "tail", "wc", "less", "more",
             "git", "man", "which", "type", "whereis", "diff", "sort", "uniq", "cut", "tr", "file", "stat", "pwd",
-            "cd", "mkdir", "cp", "mv", "touch", "open", "tee", "jq", "test", "true", "false"}
+            "cd", "mkdir", "cp", "mv", "touch", "open", "tee", "jq", "test", "true", "false",
+            "rm", "rmdir", "chmod", "chown", "ln", "du", "df", "date", "basename", "dirname", "realpath",
+            "readlink", "tree", "sleep", "shasum", "sha256sum", "md5", "md5sum", "column", "nl",
+            "brew"}  # brew installs a CLI; it can't run one
 
 AWS_READ_PREFIXES = ("describe-", "list-", "get-", "lookup-", "search-")
 AWS_FLAG_ONLY = {"--no-cli-pager", "--debug", "--no-paginate", "--no-sign-request", "--no-verify-ssl",
                  "--no-cli-auto-prompt", "--cli-auto-prompt"}
 
 # Reads that return secrets, user data or content: denied even though the verb is a read.
-# The first block is the brief's list. The rest extends it with reads of the same kind.
+# The first block is the core list. The rest extends it with reads of the same kind.
 AWS_DENY = {
     "secretsmanager get-secret-value", "ssm get-parameter", "ssm get-parameters", "ssm get-parameters-by-path",
     "s3api get-object", "lambda get-function", "lambda get-function-configuration",
@@ -60,7 +63,21 @@ AWS_DENY = {
     # environment variables and basic-auth credentials
     "apprunner describe-service", "amplify list-apps", "amplify get-app", "amplify list-branches",
     "amplify get-branch",
+    # client secrets, user data, source, configuration data and job inputs
+    "cognito-idp describe-user-pool-client", "ec2 describe-spot-fleet-requests",
+    "ec2 describe-spot-instance-requests", "codecommit get-file", "codecommit get-blob", "codecommit get-folder",
+    "appconfig get-configuration", "appconfig get-hosted-configuration-version",
+    "appconfigdata get-latest-configuration", "lambda get-layer-version-by-arn",
+    "ecr get-download-url-for-layer", "cloudformation get-template", "batch describe-job-definitions",
+    "glacier get-job-output", "apigateway get-usage-plan-key", "apigateway get-usage-plan-keys",
+    "glue get-job", "glue get-jobs", "opsworks describe-apps", "stepfunctions describe-execution",
+    "stepfunctions get-execution-history",
 }
+# Any other read whose name says it returns credentials, secrets or data is denied too.
+_AWS_SECRET_OP = re.compile(r"credential|password|token|secret-value|login|api-keys?|private-key|access-details|"
+                            r"-records$|query-results|log-events|command-invocation")
+AWS_SECRET_OK = {"iam get-account-password-policy", "iam get-login-profile",
+                 "iam list-service-specific-credentials", "iam get-credential-report"}
 
 GCLOUD_READ = {"list", "describe", "get-iam-policy", "get-value"}
 GCLOUD_WRITE = {
@@ -81,6 +98,7 @@ GCLOUD_DENY = [
     ("app", "versions", "describe"), ("app", "versions", "list"),
     # project metadata (startup scripts); environment variables. (`gcloud run ...` is already denied: "run".)
     ("compute", "project-info", "describe"), ("functions", "list"),
+    ("compute", "vpn-tunnels", "describe"), ("compute", "vpn-tunnels", "list"),  # sharedSecretHash
 ]
 
 AZ_READ = {"list", "show"}
@@ -94,8 +112,11 @@ AZ_DENY = [
     ("keyvault", "backup"), ("vm", "extension", "list"),
     ("containerapp", "secret", "show"), ("containerapp", "secret", "list"),
 ]
-AZ_DENY_WORDS = {"keys", "credential", "credentials", "connection-string", "connection-strings", "list-keys",
-                 "list-credentials", "list-connection-strings"}
+# A command word that is, or ends in, one of these returns key material, secrets or tokens
+# (`keys`, `admin-key`, `shared-key`, `list-keys`, `connection-string`, ...). `sshkey` and `keyvault` don't match.
+_AZ_SECRET_WORD = re.compile(r"(?:^|-)(?:keys?|secrets?|passwords?|tokens?|credentials?|connection-strings?)$")
+# Key Vault key, secret and certificate *metadata* reads are fine; AZ_DENY still blocks secret values.
+AZ_SECRET_WORD_OK = (["keyvault", "key"], ["keyvault", "secret"], ["keyvault", "certificate"])
 AZ_VAULT_HOSTS = (".vault.azure.net", ".managedhsm.azure.net")
 
 IAC_ALLOWED = {"terraform": [("show",), ("plan",), ("state", "list")],
@@ -123,6 +144,16 @@ MCP_WRITES = {"create", "delete", "update", "put", "set", "apply", "modify", "at
 _TOOL_NAMES = r"aws|gcloud|az|gsutil|bq|azcopy|eksctl|cdk|sam|awscli|terraform|tofu|pulumi|kubectl|helm"
 # Case-insensitive, with Windows shims: on a case-insensitive file system `AWS` runs aws.
 _MENTION = re.compile(r"(?<![\w.-])(%s)(?:\.(?:exe|cmd|bat))?(?![\w.-])" % _TOOL_NAMES, re.IGNORECASE)
+# Other spellings of the CLIs, and the cloud SDKs: a command naming one can call a cloud without the CLI.
+_ALT_MENTION = re.compile(
+    r"aws-cli|aws-cdk|aws-sdk|aws-vault|boto3|botocore|aiobotocore|awswrangler|google[._-]cloud|googleapiclient|"
+    r"azure[._-](?:mgmt|identity|cli|storage|keyvault)|@azure/|pulumi[_-](?:aws|gcp|azure)", re.IGNORECASE)
+# Local credential stores of the cloud CLIs and kubectl.
+_CRED_PATHS = re.compile(
+    r"\.aws[/\\](?:credentials|sso[/\\]cache|cli[/\\]cache)|"
+    r"gcloud[/\\](?:credentials\.db|access_tokens\.db|application_default_credentials\.json|legacy_credentials)|"
+    r"\.azure[/\\](?:msal_token_cache|accessTokens|service_principal_entries|msal_http_cache)|"
+    r"\.kube[/\\]config", re.IGNORECASE)
 _ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 # Splices that hide a tool name from a text match: backslash-newline, and empty quotes inside a word (a""ws).
 _SPLICE = re.compile(r"\\\n|[A-Za-z0-9_](?:\"\"|'')|(?:\"\"|'')[A-Za-z0-9_]")
@@ -136,6 +167,17 @@ _SCANNER_TAIL = re.compile(r"(?:^|[/\\])pqc-cloud-scan[/\\]scripts[/\\]scan\.py$
 
 def _deny(reason: str) -> Decision:
     return False, reason
+
+
+def _mentions(text: str) -> bool:
+    return bool(_MENTION.search(text) or _ALT_MENTION.search(text))
+
+
+def check_file_access(text: str) -> Decision:
+    """For Read, Grep and Glob calls (and Bash): the cloud CLIs' local credential stores are off limits."""
+    if _CRED_PATHS.search(text or ""):
+        return _deny("this would read a local credential store of a cloud CLI or kubectl")
+    return True, ""
 
 
 def has_chain(command: str) -> bool:
@@ -250,8 +292,12 @@ def _check_aws(args: List[str]) -> Decision:
     if len(pos) < 2:
         return _deny("aws command without a service and operation can't be checked")
     service, op = pos
+    if "--debug" in args:
+        return _deny("`aws --debug` prints request headers, including session tokens")
     if f"{service} {op}" in AWS_DENY:
         return _deny(f"`aws {service} {op}` can return secrets or data")
+    if _AWS_SECRET_OP.search(op) and f"{service} {op}" not in AWS_SECRET_OK:
+        return _deny(f"`aws {service} {op}` looks like it returns credentials, secrets or data")
     if service == "s3" and op == "ls":
         return True, ""
     if op.startswith(AWS_READ_PREFIXES):
@@ -262,7 +308,13 @@ def _check_aws(args: List[str]) -> Decision:
 def _check_gcloud(args: List[str]) -> Decision:
     if not args or args[0].startswith("-"):
         return _deny("put gcloud flags after the command (e.g. `gcloud compute ssl-policies list --project p`)")
+    low = [a.lower() for a in args]
+    if any(a.startswith(("--log-http", "--no-log-http-redact")) for a in low) or "--verbosity=debug" in low or \
+            any(a == "--verbosity" and low[i + 1:i + 2] == ["debug"] for i, a in enumerate(low)):
+        return _deny("gcloud HTTP or debug logging can print access tokens")
     words = [w for w in _leading_words(args) if w not in ("alpha", "beta")]
+    if words[:1] == ["auth"] and words[1:2] != ["list"]:
+        return _deny("`gcloud auth ...` other than `auth list` can print or change credentials")
     bad = [w for w in words if w in GCLOUD_WRITE]
     if bad:
         return _deny(f"`gcloud ... {bad[0]}` could change your cloud or return secrets")
@@ -279,6 +331,8 @@ def _check_gcloud(args: List[str]) -> Decision:
 def _check_az(args: List[str]) -> Decision:
     if not args or args[0].startswith("-"):
         return _deny("put az flags after the command (e.g. `az keyvault list --subscription s`)")
+    if "--debug" in args:
+        return _deny("`az --debug` logging can print tokens and request bodies")
     words = _leading_words(args)
     if words and words[0] == "rest":
         if any(h in a.lower() for a in args for h in AZ_VAULT_HOSTS):
@@ -287,6 +341,8 @@ def _check_az(args: List[str]) -> Decision:
         urls += [a.split("=", 1)[1] for a in args if a.startswith(("--url=", "--uri="))]
         if not urls or any(not u.startswith(AZ_REST_PREFIX) for u in urls):
             return _deny(f"`az rest` is allowed only for full {AZ_REST_PREFIX} URLs")
+        if any("userdata" in u.lower() for u in urls):
+            return _deny("`az rest` with userData returns VM startup data")
         method = None
         for i, a in enumerate(args):
             if a in ("--method", "-m") and i + 1 < len(args):
@@ -301,8 +357,8 @@ def _check_az(args: List[str]) -> Decision:
     for pattern in AZ_DENY:
         if _contains_run(words, pattern):
             return _deny(f"`az {' '.join(pattern)}` can return secrets, settings or data")
-    if AZ_DENY_WORDS.intersection(words):
-        return _deny("this az read returns keys or credentials")
+    if words[:2] not in AZ_SECRET_WORD_OK and any(_AZ_SECRET_WORD.search(w) for w in words):
+        return _deny("this az read returns keys, secrets or credentials")
     return True, ""
 
 
@@ -313,9 +369,13 @@ def _check_iac(tool: str, args: List[str]) -> Decision:
     for allowed in IAC_ALLOWED.get(tool, []):
         if tuple(words[:len(allowed)]) == allowed:
             # resource lists and full names: `get cm,secret`, `get secrets.v1`, `get secret/name`
+            # every argument counts, flag values too: `get cm,secret`, `get secrets.v1`, `--raw=/api/v1/secrets`
             if tool == "kubectl" and any(part.lower() in ("secret", "secrets")
-                                         for w in words[1:] for part in re.split(r"[,./]", w)):
+                                         for a in args[1:] for part in re.split(r"[,./=]", a.lstrip("-"))):
                 return _deny("`kubectl get secrets` returns secret values")
+            if tool in ("terraform", "tofu") and allowed == ("show",) and \
+                    any(a.lstrip("-").lower() == "json" for a in args):
+                return _deny(f"`{tool} show -json` prints sensitive values in plain text")
             return True, ""
     return _deny(f"`{tool} {' '.join(words[:2])}` could change infrastructure "
                  f"(allowed: terraform show|plan|state list, kubectl get|describe, helm list|status)")
@@ -368,6 +428,10 @@ def check_bash(command: str, skill_dir: str) -> Decision:
     if not chained and (_scanner_re(skill_dir).match(command) or _is_installed_scanner(command)):
         return True, ""
 
+    denied = check_file_access(command)
+    if not denied[0]:
+        return denied
+
     if re.search(r"(?<![\w.-])(curl|wget)(?![\w.-])", command):
         denied = _check_net(command)
         if denied:
@@ -380,9 +444,9 @@ def check_bash(command: str, skill_dir: str) -> Decision:
     except ValueError:
         tokens = None
     if tokens is not None:
-        mentioned = bool(_MENTION.search(command)) or any(_base(t) in _NAMES for t in tokens)
+        mentioned = _mentions(command) or any(_base(t) in _NAMES for t in tokens)
     else:
-        mentioned = bool(_MENTION.search(command))
+        mentioned = _mentions(command)
     if not mentioned:
         return True, ""
     if chained:
@@ -404,10 +468,13 @@ def check_bash(command: str, skill_dir: str) -> Decision:
         return _check_iac(prog, args)
     rest = tokens[idx + 1:] if prog is not None else tokens
     runs_other = prog in WRAPPERS or "-exec" in rest or "-c" in rest or "-e" in rest
-    if runs_other and any(_MENTION.search(t) for t in rest):
+    if runs_other and any(_mentions(t) for t in rest):
         return _deny(f"`{prog}` would run a cloud or infrastructure command that can't be checked")
-    if prog not in HARMLESS and any(_base(t) in _NAMES for t in rest):
-        return _deny(f"`{prog}` is not a cloud command but names one; run cloud commands directly, one at a time")
+    # The command names a cloud tool or SDK somewhere (a quoted command for ssh, a container image, an SDK
+    # one-liner, a wrapper such as aws-vault or npx). Only programs that just print or handle local files pass.
+    if prog not in HARMLESS:
+        return _deny(f"`{prog}` is not a cloud CLI but the command names a cloud tool or SDK, so it can't be "
+                     f"checked; run cloud reads directly, one at a time")
     return True, ""
 
 

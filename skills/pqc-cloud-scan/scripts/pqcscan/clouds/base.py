@@ -29,6 +29,11 @@ class BaseAdapter:
         """The region the access check probes regional collectors in."""
         return scope.regions[0] if scope.regions else None
 
+    def region_reachable(self, runner, scope: Scope, region: str) -> bool:
+        """True when the cloud's API answers in this region (used to tell "service not offered here" from
+        a network failure). Adapters that can't tell say False, so the check counts as not checked."""
+        return False
+
     def identity(self, runner, scope: Scope) -> Identity:
         return Identity(principal="unknown", kind="unknown", can_write="unknown")
 

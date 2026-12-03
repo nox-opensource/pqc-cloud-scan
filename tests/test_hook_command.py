@@ -26,10 +26,30 @@ def run_hook(cmd, env_extra, stdin_obj):
 
 
 class HookCommandTests(unittest.TestCase):
-    def test_two_hooks_use_the_locator(self):
+    def test_every_hook_uses_the_same_locator(self):
         cmds = hook_commands()
-        self.assertEqual(len(cmds), 2)
+        self.assertEqual(len(cmds), 3)  # Bash, MCP tools, and Read|Grep|Glob
+        self.assertEqual(len(set(cmds)), 1)
         self.assertNotIn("CLAUDE_SKILL_DIR", "".join(cmds))
+
+    def test_broken_guard_fails_closed(self):
+        """Any crash inside the guard must exit 2 (Claude Code blocks the call), never 1 (it would run)."""
+        with tempfile.TemporaryDirectory() as plugin, tempfile.TemporaryDirectory() as home:
+            scripts = Path(plugin, "skills", "pqc-cloud-scan", "scripts")
+            scripts.mkdir(parents=True)
+            (scripts / "guard.py").write_text("raise RuntimeError('boom')\n", encoding="utf-8")
+            r = run_hook(hook_commands()[0], {"CLAUDE_PLUGIN_ROOT": plugin, "HOME": home},
+                         {"tool_name": "Bash", "tool_input": {"command": "aws iam create-user --user-name x"}})
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("so this call is blocked", r.stderr)
+
+    def test_missing_python_fails_closed(self):
+        cmd = hook_commands()[0].replace("python3 -c", "/nonexistent/python3 -c", 1)
+        with tempfile.TemporaryDirectory() as home:
+            r = subprocess.run(cmd, shell=True, input="{}", capture_output=True, text=True,
+                               env={"HOME": home, "PATH": os.environ.get("PATH", "")})
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("could not run", r.stderr)
 
     def test_plugin_install_denies_write(self):
         with tempfile.TemporaryDirectory() as home:

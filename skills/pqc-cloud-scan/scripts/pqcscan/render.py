@@ -118,7 +118,7 @@ def render_report(result, summary: dict, meta: dict) -> str:
                      f"Outage risk: {g['outage_level'] or '—'}"
                      + (f": {g['outage_reason']}" if g['outage_reason'] else ""))
         lines.append("")
-        steps = g["findings"][0].fix_steps if g["findings"] else []
+        steps = g["fix_steps"]
         if steps:
             lines.append("How to fix:")
             lines.extend(f"{i}. {s}" for i, s in enumerate(steps, 1))

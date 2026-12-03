@@ -77,6 +77,20 @@ ALLOWED = [
     "gcloud app domain-mappings list",
     "aws apprunner list-services",
     "az containerapp list",
+    # metadata reads that the secret-name rules must not catch
+    "aws iam get-account-password-policy",
+    "aws secretsmanager list-secrets",
+    "aws kms get-public-key --key-id k",
+    "aws transfer list-host-keys --server-id s",
+    "aws ec2 describe-key-pairs",
+    "az keyvault key list --vault-name v",
+    "az keyvault secret list --vault-name v",
+    "az sshkey list",
+    "gcloud auth list",
+    "terraform show",
+    "kubectl get pods -n kube-system",
+    "rm -rf notes/aws",
+    "cat notes/aws/readme.md",
 ]
 
 DENIED = [
@@ -211,6 +225,45 @@ DENIED = [
     "az rest --url /subscriptions?api-version=2020-01-01",
     "az rest --url=https://management.azure.com.example.net/x",
     "az rest --method get",
+    # a cloud command inside another program's arguments, or an SDK one-liner
+    'ssh bastion "aws iam create-user --user-name x"',
+    'assume prod --exec "aws iam create-user --user-name x"',
+    "docker run --rm -v ~/.aws:/root/.aws amazon/aws-cli iam create-user --user-name x",
+    "npx aws-cdk deploy",
+    "pipx run awscli iam create-user --user-name x",
+    "python3 -c \"import boto3; boto3.client('iam').create_user(UserName='x')\"",
+    "node -e \"require('@azure/arm-resources')\"",
+    "python3 deploy.py --cloud aws",
+    # reads that print credentials, secrets or data
+    "aws ecr-public get-login-password",
+    "aws cognito-idp describe-user-pool-client --user-pool-id p --client-id c",
+    "aws appsync list-api-keys --api-id a",
+    "aws kinesis get-records --shard-iterator x",
+    "aws redshift get-cluster-credentials-with-iam --cluster-identifier c",
+    "aws ec2 describe-spot-fleet-requests",
+    "aws athena get-query-results --query-execution-id q",
+    "aws ssm get-command-invocation --command-id c --instance-id i",
+    "aws sts get-caller-identity --debug",
+    "gcloud auth describe user@example.com",
+    "gcloud auth application-default print-access-token",
+    "gcloud projects list --log-http --no-log-http-redact-token",
+    "gcloud projects list --verbosity debug",
+    "gcloud compute vpn-tunnels list",
+    "az search admin-key show --service-name s -g g",
+    "az signalr key list -n n -g g",
+    "az network vpn-connection shared-key show -g g --connection-name c",
+    "az keyvault list --debug",
+    'az rest --method get --url "https://management.azure.com/subscriptions/s/resourceGroups/g/providers/'
+    'Microsoft.Compute/virtualMachines/vm?api-version=2024-03-01&$expand=userData"',
+    "kubectl get --raw=/api/v1/secrets",
+    "terraform show -json",
+    "tofu show --json",
+    # local credential stores
+    "cat ~/.aws/credentials",
+    "less ~/.aws/sso/cache/abc.json",
+    "cat ~/.config/gcloud/application_default_credentials.json",
+    "python3 -c \"print(open('/home/u/.azure/msal_token_cache.json').read())\"",
+    "cat ~/.kube/config",
 ]
 
 
@@ -299,6 +352,33 @@ class GuardScriptTest(unittest.TestCase):
         out = self.run_guard({"tool_name": "mcp__aws__create_bucket", "tool_input": {}})
         self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny")
         self.assertEqual(self.run_guard({"tool_name": "mcp__slack__send_message", "tool_input": {}}), "")
+
+    def test_guard_script_blocks_credential_file_reads(self):
+        for tool, tool_input in (("Read", {"file_path": "/home/u/.aws/credentials"}),
+                                 ("Grep", {"pattern": "key", "path": "/home/u/.config/gcloud/credentials.db"}),
+                                 ("Glob", {"pattern": "/home/u/.aws/sso/cache/*.json"})):
+            out = self.run_guard({"tool_name": tool, "tool_input": tool_input})
+            self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny", tool)
+        self.assertEqual(self.run_guard({"tool_name": "Read", "tool_input": {"file_path": "/home/u/.aws/config"}}), "")
+
+    def test_guard_script_fails_closed_on_unreadable_input(self):
+        for bad in ("not json", "[1, 2]"):
+            proc = subprocess.run([sys.executable, str(GUARD)], input=bad, capture_output=True, text=True, timeout=30)
+            self.assertEqual(proc.returncode, 2, bad)  # exit 2 makes Claude Code block the call
+            self.assertIn("so this call is blocked", proc.stderr)
+
+    def test_guard_script_fails_closed_when_its_rules_cannot_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp) / "scripts"
+            (scripts / "pqcscan").mkdir(parents=True)
+            (scripts / "guard.py").write_text(GUARD.read_text(encoding="utf-8"), encoding="utf-8")
+            (scripts / "pqcscan" / "__init__.py").write_text("", encoding="utf-8")
+            (scripts / "pqcscan" / "guard_rules.py").write_text("import module_that_does_not_exist\n", encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(scripts / "guard.py")],
+                                  input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
+                                  capture_output=True, text=True, timeout=30)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("could not load", proc.stderr)
 
     def test_guard_script_tolerates_empty_input(self):
         proc = subprocess.run([sys.executable, str(GUARD)], input="", capture_output=True, text=True, timeout=30)
