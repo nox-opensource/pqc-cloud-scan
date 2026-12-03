@@ -170,4 +170,4 @@ Results are written to `./pqc-scan-results/<timestamp>/` (after a plan: one subf
 
 - `references/estimates.md`: how difficulty, time and outage risk are judged.
 - `references/gap-analysis.md`: exploration rules, service families not yet covered, issue template.
-- `references/coverage.md`: what v0.1 checks and what it doesn't.
+- `references/coverage.md`: what v1.0 checks and what it doesn't.
